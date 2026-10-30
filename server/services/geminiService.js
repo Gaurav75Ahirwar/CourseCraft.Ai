@@ -47,37 +47,56 @@ Return only valid JSON, without Markdown code fences.
 
 async function extractPlanningInfo(message) {
   const prompt = `
-Extract course-planning information from the user's message.
+Extract course-planning changes from the user's message.
 
 User message:
 ${message}
 
-Return a JSON object with these fields:
+Return a JSON object with this structure:
+
 {
     "topic": null,
     "level": null,
-    "priorKnowledge": [],
-    "goals": [],
     "deadline": null,
-    "weeklyTimeAvailability": null
+    "weeklyTimeAvailability": null,
+    "clearFields": [],
+    "priorKnowledge": {
+        "add": [],
+        "remove": []
+    },
+    "goals": {
+        "add": [],
+        "remove": []
+    }
 }
 
 Rules:
-- Extract only information explicitly stated or clearly implied.
-- Use null for unknown topic, level, deadline, or weekly availability.
-- Use an empty array when no prior knowledge or goals are mentioned.
-- The level must be Beginner, Intermediate, or Advanced.
-- Do not invent information.
-- Return only valid JSON.
-- A topic is the subject the user wants to learn.
-- A goal is a specific outcome the user wants to achieve,
-  such as building a project or preparing for an exam.
-- Do not copy the topic into goals just because the user
-  says they want to learn that topic.
-- Extract prior knowledge only when the user indicates
-  existing knowledge or skills.
-- Extract only information supported by the user's message.
+
+1. For topic, level, deadline and weeklyTimeAvailability:
+   - Return a new value if the user provides or corrects it.
+   - Return null if the user hasn't mentioned it.
+   - If the user explicitly wants to clear a field, add its name
+     to clearFields and return null for that field.
+
+2. For priorKnowledge and goals:
+   - Put newly mentioned information in add.
+   - Put explicitly removed information in remove.
+   - Do not repeat existing information unless the user
+     explicitly mentions it as a correction or addition.
+
+3. A topic is the subject the user wants to learn.
+   Do not automatically copy it into goals.
+
+4. A goal is a specific outcome, such as building a project
+   or preparing for an examination.
+
+5. Do not invent information or infer removals.
+
+6. Level must be Beginner, Intermediate, or Advanced.
+
+7. Return only valid JSON without Markdown code fences.
 `;
+
 
   const response = await ai.models.generateContent({
     model: "gemini-3.8-flash",

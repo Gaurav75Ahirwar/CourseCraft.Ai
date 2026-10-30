@@ -1,90 +1,59 @@
 
 const {
     createPlanningState,
-    mergePlanningInfo,
-    validatePlanningInfo
+    mergePlanningInfo
 } = require("./services/planningService");
 
-const initialState = createPlanningState();
-
-// Simulate information extracted from the first message
-const firstExtraction = {
+const initialState = {
+    ...createPlanningState(),
     topic: "Machine Learning",
     level: "Beginner",
-    priorKnowledge: ["Python"],
+    priorKnowledge: ["Python", "Statistics"],
     goals: ["Build projects"],
     deadline: "six weeks",
-    weeklyTimeAvailability: null
-};
-
-const stateAfterFirstMessage = mergePlanningInfo(
-    initialState,
-    firstExtraction
-);
-
-console.log(
-    "After first message:",
-    JSON.stringify(stateAfterFirstMessage, null, 2)
-);
-
-// Simulate a second message that adds information
-const secondExtraction = {
-    topic: null,
-    level: null,
-    priorKnowledge: ["Python", "Basic statistics"],
-    goals: ["Build projects", "Understand model training"],
-    deadline: null,
     weeklyTimeAvailability: "5 hours per week"
 };
 
-const stateAfterSecondMessage = mergePlanningInfo(
-    stateAfterFirstMessage,
-    secondExtraction
-);
-
-console.log(
-    "After second message:",
-    JSON.stringify(stateAfterSecondMessage, null, 2)
-);
-
-// Verify the original state wasn't mutated
-console.log(
-    "Original state unchanged:",
-    initialState.topic === null
-);
-
-
-const validInfo = {
-    topic: "Machine Learning",
-    level: "Beginner",
-    priorKnowledge: ["Python"],
-    goals: ["Build projects"],
-    deadline: "six weeks",
-    weeklyTimeAvailability: null
+// Simulate Gemini's extracted changes
+const extractedInfo = {
+    topic: null,
+    level: null,
+    deadline: "eight weeks",
+    weeklyTimeAvailability: null,
+    clearFields: [],
+    priorKnowledge: {
+        add: ["Machine Learning"],
+        remove: ["Python"]
+    },
+    goals: {
+        add: ["Prepare for interviews"],
+        remove: []
+    }
 };
 
-try {
-    validatePlanningInfo(validInfo);
-    console.log("Valid information: passed");
-} catch (error) {
-    console.log("Unexpected error:", error.message);
-}
+const updatedState = mergePlanningInfo(
+    initialState,
+    extractedInfo
+);
 
-try {
-    validatePlanningInfo({
-        ...validInfo,
-        level: "Expert"
-    });
-} catch (error) {
-    console.log("Invalid level:", error.message);
-}
+console.log(
+    "Updated state:",
+    JSON.stringify(updatedState, null, 2)
+);
 
-try {
-    validatePlanningInfo({
-        ...validInfo,
-        priorKnowledge: "Python"
-    });
-} catch (error) {
-    console.log("Invalid prior knowledge:", error.message);
-}
+// Test explicitly clearing a field
+const clearDeadlineInfo = {
+    ...extractedInfo,
+    deadline: null,
+    clearFields: ["deadline"]
+};
 
+const clearedState = mergePlanningInfo(
+    updatedState,
+    clearDeadlineInfo
+);
+
+console.log(
+    "State after clearing deadline:",
+    JSON.stringify(clearedState, null, 2)
+);

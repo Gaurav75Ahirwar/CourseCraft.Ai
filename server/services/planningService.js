@@ -96,7 +96,7 @@ function validatePlanningInfo(info) {
         info.level != null &&
         !validLevels.includes(info.level)
     ) {
-        throw new Error("Invalid level in extracted information.");
+        throw new Error("Invalid level.");
     }
 
     const scalarFields = [
@@ -114,19 +114,45 @@ function validatePlanningInfo(info) {
         }
     }
 
+    const clearableFields = [
+        "topic",
+        "level",
+        "deadline",
+        "weeklyTimeAvailability"
+    ];
+
+    if (
+        !Array.isArray(info.clearFields) ||
+        !info.clearFields.every(
+            field => clearableFields.includes(field)
+        )
+    ) {
+        throw new Error("Invalid clearFields.");
+    }
+
     const arrayFields = ["priorKnowledge", "goals"];
 
     for (const field of arrayFields) {
+        const changes = info[field];
+
         if (
-            info[field] != null &&
-            (
-                !Array.isArray(info[field]) ||
-                !info[field].every(
+            !changes ||
+            typeof changes !== "object" ||
+            Array.isArray(changes) ||
+            !Array.isArray(changes.add) ||
+            !Array.isArray(changes.remove)
+        ) {
+            throw new Error(`Invalid structure for ${field}.`);
+        }
+
+        for (const operation of ["add", "remove"]) {
+            if (
+                !changes[operation].every(
                     item => typeof item === "string" && item.trim()
                 )
-            )
-        ) {
-            throw new Error(`Invalid value for ${field}.`);
+            ) {
+                throw new Error(`Invalid ${field}.${operation}.`);
+            }
         }
     }
 
@@ -139,6 +165,7 @@ function mergePlanningInfo(state, extractedInfo) {
 
     const updatedState = { ...state };
 
+    // 1. Update or clear scalar fields
     const scalarFields = [
         "topic",
         "level",
@@ -147,22 +174,31 @@ function mergePlanningInfo(state, extractedInfo) {
     ];
 
     for (const field of scalarFields) {
-        if (extractedInfo[field] != null) {
+        if (extractedInfo.clearFields.includes(field)) {
+            updatedState[field] = null;
+        } else if (extractedInfo[field] != null) {
             updatedState[field] = extractedInfo[field];
         }
     }
 
+    // 2. Handle additions and removals in arrays
     const arrayFields = ["priorKnowledge", "goals"];
 
     for (const field of arrayFields) {
-        if (Array.isArray(extractedInfo[field])) {
-            updatedState[field] = [
-                ...new Set([
-                    ...state[field],
-                    ...extractedInfo[field]
-                ])
-            ];
-        }
+        const changes = extractedInfo[field];
+
+        const currentItems = state[field] || [];
+
+        const remainingItems = currentItems.filter(
+            item => !changes.remove.includes(item)
+        );
+
+        updatedState[field] = [
+            ...new Set([
+                ...remainingItems,
+                ...changes.add.map(item => item.trim())
+            ])
+        ];
     }
 
     return updatedState;
