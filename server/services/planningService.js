@@ -156,6 +156,38 @@ function validatePlanningInfo(info) {
         }
     }
 
+    // Validate preferences
+    const preferences = info.preferences;
+
+    if (!preferences || typeof preferences !== "object" ||
+        Array.isArray(preferences)) {
+        throw new Error("Invalid preferences structure.");
+    }
+
+    const validDepths = ["simple", "balanced", "detailed"];
+
+    if (preferences.depth !== null &&
+        !validDepths.includes(preferences.depth)) {
+        throw new Error("Invalid preference depth.");
+    }
+
+    const approach = preferences.approach;
+
+    if (!approach || typeof approach !== "object" ||
+        Array.isArray(approach) ||
+        !Array.isArray(approach.add) ||
+        !Array.isArray(approach.remove)) {
+        throw new Error("Invalid preferences.approach structure.");
+    }
+
+    for (const operation of ["add", "remove"]) {
+        if (!approach[operation].every(
+            item => typeof item === "string" && item.trim()
+        )) {
+            throw new Error(`Invalid preferences.approach.${operation}.`);
+        }
+    }
+
     return info;
 }
 
@@ -200,6 +232,26 @@ function mergePlanningInfo(state, extractedInfo) {
             ])
         ];
     }
+
+    // 3. Handle preferences
+    const currentPreferences = state.preferences;
+
+    const newDepth = extractedInfo.preferences.depth;
+
+    updatedState.preferences = {
+        depth: newDepth ?? currentPreferences.depth,
+
+        approach: [
+            ...new Set([
+                ...currentPreferences.approach.filter(
+                    item => !extractedInfo.preferences.approach.remove.includes(item)
+                ),
+                ...extractedInfo.preferences.approach.add.map(
+                    item => item.trim()
+                )
+            ])
+        ]
+    };
 
     return updatedState;
 }

@@ -67,6 +67,13 @@ Return a JSON object with this structure:
     "goals": {
         "add": [],
         "remove": []
+    },
+    preferences: {
+      depth: null,
+      approach: {
+        add: [],
+        remove: []
+      }
     }
 }
 
@@ -92,9 +99,28 @@ Rules:
 
 5. Do not invent information or infer removals.
 
-6. Level must be Beginner, Intermediate, or Advanced.
+6. Preferences describe how the user wants to learn.
 
-7. Return only valid JSON without Markdown code fences.
+   - depth can be "simple", "balanced", or "detailed".
+   - Return a depth value only when the user expresses
+     a clear preference about explanation complexity.
+   - Return null if no depth preference is mentioned.
+
+7. For preferences.approach:
+   - Add explicitly mentioned learning methods to add.
+   - Examples include practical examples, hands-on projects,
+     exercises, visual explanations, and theoretical learning.
+   - Put explicitly rejected or removed methods in remove.
+   - Do not infer preferences that the user hasn't expressed.
+
+8. Do not confuse:
+   - Prior knowledge: What the user already knows.
+   - Goals: What the user wants to achieve.
+   - Preferences: How the user prefers to learn.
+
+9. Level must be Beginner, Intermediate, or Advanced.
+
+10. Return only valid JSON without Markdown code fences.
 `;
 
 

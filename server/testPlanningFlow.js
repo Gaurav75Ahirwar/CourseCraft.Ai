@@ -1,3 +1,4 @@
+
 require("dotenv").config({
     path: require("path").join(__dirname, ".env")
 });
@@ -8,25 +9,37 @@ const {
 } = require("./services/planningService");
 
 async function testPlanningFlow() {
-    // Simulate the state obtained after the first message
-    let state = {
-        ...createPlanningState(),
-        topic: "machine learning",
-        priorKnowledge: ["Python"]
-    };
+    let state = createPlanningState();
+
+    const userMessage = `
+    I want to learn about JavaScript and Development but,
+    I don't really know where to start. Can you help me
+    understand the basics first and then gradually move
+    towards more advanced concepts? I'd prefer simple
+    explanations with examples so I can actually understand
+    what's going on rather than just memorizing things.
+    `;
+
+    console.log("\nUser message:", userMessage);
 
     const result = await processPlanningMessage(
         state,
-        "I'm a complete beginner in machine learning. " +
-        "I want to build practical projects and have six weeks."
+        userMessage
     );
+
+    state = result.planningState;
 
     console.log(
-        "Updated planning state:",
-        JSON.stringify(result.planningState, null, 2)
+        "\nExtracted and updated planning state:"
     );
 
-    console.log("Next question:", result.nextQuestion);
+    console.log(JSON.stringify(state, null, 2));
+
+    console.log("\nNext question:");
+
+    console.log(
+        JSON.stringify(result.nextQuestion, null, 2)
+    );
 }
 
 testPlanningFlow().catch((error) => {
