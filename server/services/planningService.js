@@ -130,6 +130,14 @@ function validatePlanningInfo(info) {
         throw new Error("Invalid clearFields.");
     }
 
+    for (const field of info.clearFields) {
+        if (info[field] !== null) {
+            throw new Error(
+                `${field} cannot be cleared and updated simultaneously.`
+            );
+        }
+    }
+
     const arrayFields = ["priorKnowledge", "goals"];
 
     for (const field of arrayFields) {
@@ -191,19 +199,38 @@ function validatePlanningInfo(info) {
     return info;
 }
 
+const norm = s => s.trim().toLowerCase();
+
+function applyChanges(current, changes) {
+    const removeSet = new Set(changes.remove.map(norm));
+    const kept = current.filter(item => !removeSet.has(norm(item)));
+    const seen = new Set(kept.map(norm));
+    const added = [];
+
+    for (const item of changes.add.map(i => i.trim())) {
+        if (!seen.has(norm(item))) {
+            seen.add(norm(item));
+            added.push(item);
+        }
+    }
+
+    return [...kept, ...added];
+}
 
 function mergePlanningInfo(state, extractedInfo) {
+    // Gemini sometimes returns "" instead of null
+    for (const f of ["topic", "level", "deadline", "weeklyTimeAvailability"]) {
+        if (typeof extractedInfo[f] === "string" && !extractedInfo[f].trim()) {
+            extractedInfo[f] = null;
+        }
+    }
+
     validatePlanningInfo(extractedInfo);
 
     const updatedState = { ...state };
 
     // 1. Update or clear scalar fields
-    const scalarFields = [
-        "topic",
-        "level",
-        "deadline",
-        "weeklyTimeAvailability"
-    ];
+    const scalarFields = ["topic", "level", "deadline", "weeklyTimeAvailability"];
 
     for (const field of scalarFields) {
         if (extractedInfo.clearFields.includes(field)) {
@@ -213,44 +240,21 @@ function mergePlanningInfo(state, extractedInfo) {
         }
     }
 
-    // 2. Handle additions and removals in arrays
-    const arrayFields = ["priorKnowledge", "goals"];
-
-    for (const field of arrayFields) {
-        const changes = extractedInfo[field];
-
-        const currentItems = state[field] || [];
-
-        const remainingItems = currentItems.filter(
-            item => !changes.remove.includes(item)
+    // 2. Additions and removals in arrays
+    for (const field of ["priorKnowledge", "goals"]) {
+        updatedState[field] = applyChanges(
+            state[field] || [],
+            extractedInfo[field]
         );
-
-        updatedState[field] = [
-            ...new Set([
-                ...remainingItems,
-                ...changes.add.map(item => item.trim())
-            ])
-        ];
     }
 
-    // 3. Handle preferences
-    const currentPreferences = state.preferences;
-
-    const newDepth = extractedInfo.preferences.depth;
-
+    // 3. Preferences
     updatedState.preferences = {
-        depth: newDepth ?? currentPreferences.depth,
-
-        approach: [
-            ...new Set([
-                ...currentPreferences.approach.filter(
-                    item => !extractedInfo.preferences.approach.remove.includes(item)
-                ),
-                ...extractedInfo.preferences.approach.add.map(
-                    item => item.trim()
-                )
-            ])
-        ]
+        depth: extractedInfo.preferences.depth ?? state.preferences.depth,
+        approach: applyChanges(
+            state.preferences.approach,
+            extractedInfo.preferences.approach
+        )
     };
 
     return updatedState;
@@ -261,7 +265,7 @@ async function processPlanningMessage(state, message) {
         throw new Error("Message must be a non-empty string.");
     }
 
-    const extractedInfo = await extractPlanningInfo(message);
+    const extractedInfo = await extractPlanningInfo(message, state);
 
     const updatedState = mergePlanningInfo(
         state,

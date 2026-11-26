@@ -11,37 +11,57 @@ const {
 async function testPlanningFlow() {
     let state = createPlanningState();
 
-    const userMessage = `
-    I want to learn about JavaScript and Development but,
-    I don't really know where to start. Can you help me
-    understand the basics first and then gradually move
-    towards more advanced concepts? I'd prefer simple
-    explanations with examples so I can actually understand
-    what's going on rather than just memorizing things.
-    `;
+    // First message: Initial course planning
+    const firstMessage = `
+I want to learn JavaScript and web development. I know a little HTML and CSS, but I'm completely new to JavaScript.
 
-    console.log("\nUser message:", userMessage);
+My main goal is to become good enough at web development to build full-stack projects independently.
 
-    const result = await processPlanningMessage(
+I'd prefer simple explanations with practical examples and hands-on projects rather than just theoretical explanations.
+
+I can dedicate around 8-10 hours every week, and I'd like to complete this learning journey in about 4 months.
+`;
+
+    console.log("\n========== FIRST MESSAGE ==========");
+    console.log(firstMessage);
+
+    const firstResult = await processPlanningMessage(
         state,
-        userMessage
+        firstMessage
     );
 
-    state = result.planningState;
+    state = firstResult.planningState;
 
-    console.log(
-        "\nExtracted and updated planning state:"
-    );
-
+    console.log("\nPlanning state after first message:");
     console.log(JSON.stringify(state, null, 2));
 
     console.log("\nNext question:");
+    console.log(firstResult.nextQuestion);
 
-    console.log(
-        JSON.stringify(result.nextQuestion, null, 2)
+    // Second message: Modify existing planning information
+    const secondMessage = `
+Actually, I already know basic JavaScript.
+I would prefer detailed explanations instead of simple ones,
+and I can now dedicate only 5 hours per week.
+`;
+
+    console.log("\n========== SECOND MESSAGE ==========");
+    console.log(secondMessage);
+
+    const secondResult = await processPlanningMessage(
+        state,
+        secondMessage
     );
+
+    state = secondResult.planningState;
+
+    console.log("\nPlanning state after second message:");
+    console.log(JSON.stringify(state, null, 2));
+
+    console.log("\nNext question:");
+    console.log(secondResult.nextQuestion);
 }
 
-testPlanningFlow().catch((error) => {
-    console.error("Planning flow failed:", error.message);
+testPlanningFlow().catch(error => {
+    console.error("\nPlanning flow failed:", error);
 });

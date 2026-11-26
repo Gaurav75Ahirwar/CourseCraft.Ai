@@ -1,5 +1,5 @@
 
-const { GoogleGenAI } = require("@google/genai");
+const { GoogleGenAI, Type } = require("@google/genai");
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY
@@ -44,52 +44,80 @@ Return only valid JSON, without Markdown code fences.
   return JSON.parse(response.text);
 }
 
+const changesSchema = {
+  type: Type.OBJECT,
+  properties: {
+    add: { type: Type.ARRAY, items: { type: Type.STRING } },
+    remove: { type: Type.ARRAY, items: { type: Type.STRING } }
+  },
+  required: ["add", "remove"]
+};
 
-async function extractPlanningInfo(message) {
+const planningSchema = {
+  type: Type.OBJECT,
+  properties: {
+    topic: { type: Type.STRING, nullable: true },
+    level: {
+      type: Type.STRING,
+      enum: ["Beginner", "Intermediate", "Advanced"],
+      nullable: true
+    },
+    deadline: { type: Type.STRING, nullable: true },
+    weeklyTimeAvailability: { type: Type.STRING, nullable: true },
+    clearFields: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.STRING,
+        enum: ["topic", "level", "deadline", "weeklyTimeAvailability"]
+      }
+    },
+    priorKnowledge: changesSchema,
+    goals: changesSchema,
+    preferences: {
+      type: Type.OBJECT,
+      properties: {
+        depth: {
+          type: Type.STRING,
+          enum: ["simple", "balanced", "detailed"],
+          nullable: true
+        },
+        approach: changesSchema
+      },
+      required: ["depth", "approach"]
+    }
+  },
+  required: [
+    "topic", "level", "deadline", "weeklyTimeAvailability",
+    "clearFields", "priorKnowledge", "goals", "preferences"
+  ]
+};
+
+async function extractPlanningInfo(message, currentState = {}) {
   const prompt = `
 Extract course-planning changes from the user's message.
 
+Current planning state:
+${JSON.stringify(currentState, null, 2)}
+
 User message:
 ${message}
-
-Return a JSON object with this structure:
-
-{
-    "topic": null,
-    "level": null,
-    "deadline": null,
-    "weeklyTimeAvailability": null,
-    "clearFields": [],
-    "priorKnowledge": {
-        "add": [],
-        "remove": []
-    },
-    "goals": {
-        "add": [],
-        "remove": []
-    },
-    preferences: {
-      depth: null,
-      approach: {
-        add: [],
-        remove: []
-      }
-    }
-}
 
 Rules:
 
 1. For topic, level, deadline and weeklyTimeAvailability:
    - Return a new value if the user provides or corrects it.
-   - Return null if the user hasn't mentioned it.
+   - Return null if the user hasn't mentioned it, or if the value
+     is unchanged from the current state.
    - If the user explicitly wants to clear a field, add its name
      to clearFields and return null for that field.
 
 2. For priorKnowledge and goals:
    - Put newly mentioned information in add.
-   - Put explicitly removed information in remove.
-   - Do not repeat existing information unless the user
-     explicitly mentions it as a correction or addition.
+   - Do not add anything that is already in the current state.
+   - To remove an item, copy its text exactly as it appears in the
+     current state. If nothing in the current state matches what
+     the user wants removed, leave remove empty.
+   - Do not infer removals.
 
 3. A topic is the subject the user wants to learn.
    Do not automatically copy it into goals.
@@ -108,19 +136,17 @@ Rules:
 
 7. For preferences.approach:
    - Add explicitly mentioned learning methods to add.
+   - Do not add anything already in the current state.
+   - To remove a method, copy its text exactly as it appears in the
+     current state. If nothing matches, leave remove empty.
    - Examples include practical examples, hands-on projects,
      exercises, visual explanations, and theoretical learning.
-   - Put explicitly rejected or removed methods in remove.
    - Do not infer preferences that the user hasn't expressed.
 
 8. Do not confuse:
    - Prior knowledge: What the user already knows.
    - Goals: What the user wants to achieve.
    - Preferences: How the user prefers to learn.
-
-9. Level must be Beginner, Intermediate, or Advanced.
-
-10. Return only valid JSON without Markdown code fences.
 `;
 
 
@@ -128,7 +154,8 @@ Rules:
     model: "gemini-3.8-flash",
     contents: prompt,
     config: {
-      responseMimeType: "application/json"
+      responseMimeType: "application/json",
+      responseSchema: planningSchema
     }
   });
 
