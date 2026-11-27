@@ -5,6 +5,18 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY
 });
 
+async function generateWithRetry(params, retries = 3) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await ai.models.generateContent(params);
+    } catch (err) {
+      const retryable = err.status === 503 || err.status === 429;
+      if (!retryable || attempt === retries) throw err;
+      await new Promise(r => setTimeout(r, 1000 * 2 ** attempt)); // 1s, 2s, 4s
+    }
+  }
+}
+
 async function generateCourseOutline(topic, level, duration) {
   const prompt = `
 Create a course outline for the following:
@@ -33,7 +45,7 @@ Generate 4 modules, each containing 3 lessons.
 Return only valid JSON, without Markdown code fences.
 `;
 
-  const response = await ai.models.generateContent({
+  const response = await generateWithRetry({
     model: "gemini-3.8-flash",
     contents: prompt,
     config: {
@@ -150,7 +162,7 @@ Rules:
 `;
 
 
-  const response = await ai.models.generateContent({
+  const response = await generateWithRetry({
     model: "gemini-3.8-flash",
     contents: prompt,
     config: {
@@ -162,17 +174,6 @@ Rules:
   return JSON.parse(response.text);
 }
 
-async function generateWithRetry(params, retries = 3) {
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      return await ai.models.generateContent(params);
-    } catch (err) {
-      const retryable = err.status === 503 || err.status === 429;
-      if (!retryable || attempt === retries) throw err;
-      await new Promise(r => setTimeout(r, 1000 * 2 ** attempt)); // 1s, 2s, 4s
-    }
-  }
-}
 
 module.exports = {
   generateCourseOutline,
