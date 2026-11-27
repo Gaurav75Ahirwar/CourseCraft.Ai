@@ -10,8 +10,11 @@ const lessonSchema = new mongoose.Schema(
         },
         content: {
             type: [mongoose.Schema.Types.Mixed],
-            required: true
+            default: []
         },
+        objectives: [String],
+        keyTopics: [String],
+        suggestedReadings: [String],
         isEnriched: {
             type: Boolean,
             default: false
