@@ -162,6 +162,17 @@ Rules:
   return JSON.parse(response.text);
 }
 
+async function generateWithRetry(params, retries = 3) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await ai.models.generateContent(params);
+    } catch (err) {
+      const retryable = err.status === 503 || err.status === 429;
+      if (!retryable || attempt === retries) throw err;
+      await new Promise(r => setTimeout(r, 1000 * 2 ** attempt)); // 1s, 2s, 4s
+    }
+  }
+}
 
 module.exports = {
   generateCourseOutline,
