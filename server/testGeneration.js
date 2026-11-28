@@ -1,4 +1,4 @@
-const BASE = "http://localhost:5000/api/generate";
+const BASE = "http://127.0.0.1:5000/api/generate";
 
 async function post(path, body) {
     const res = await fetch(BASE + path, {
@@ -37,4 +37,4 @@ async function post(path, body) {
 
     const again = await post(`/lessons/${firstLesson._id}`, {});
     console.log("second call returned the saved lesson:", again.content.length === lesson.content.length);
-})().catch(err => console.error(err.message));
+})().catch(err => console.error(err.message, err.cause));
