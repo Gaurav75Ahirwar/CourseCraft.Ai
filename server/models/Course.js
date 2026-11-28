@@ -18,7 +18,8 @@ const courseSchema = new mongoose.Schema(
             required: true
         },
         modules: [{ type: mongoose.Schema.Types.ObjectId, ref: "Module" }],
-        tags: [{ type: String, trim: true }]
+        tags: [{ type: String, trim: true }],
+        planningState: { type: mongoose.Schema.Types.Mixed }
     },
     { timestamps: true }
 );
