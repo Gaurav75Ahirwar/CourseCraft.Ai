@@ -1,0 +1,27 @@
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+async function request(path, options = {}) {
+    const res = await fetch(`${API_BASE}${path}`, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Request failed");
+    return data;
+}
+
+const post = (path, body = {}) =>
+    request(path, { method: "POST", body: JSON.stringify(body) });
+
+export const api = {
+    plan: (message, planningState) =>
+        post("/api/generate/plan", { message, planningState }),
+    answer: (planningState, field, answer) =>
+        post("/api/generate/answer", { planningState, field, answer }),
+    generateCourse: (planningState) =>
+        post("/api/generate/course", { planningState }),
+    generateLesson: (lessonId) => post(`/api/generate/lessons/${lessonId}`),
+    getCourses: () => request("/api/courses"),
+    getCourse: (id) => request(`/api/courses/${id}`),
+};
