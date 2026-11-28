@@ -46,7 +46,7 @@ function getNextQuestion(state) {
         return null;
     }
 
-    return planningQuestions[missingFields[0]];
+    return { field: missingFields[0], ...planningQuestions[missingFields[0]] };
 }
 
 function submitAnswer(state, field, answer) {
