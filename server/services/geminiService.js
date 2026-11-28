@@ -217,17 +217,24 @@ const blockSchema = {
   properties: {
     type: {
       type: Type.STRING,
-      enum: ["heading", "paragraph", "code", "video", "mcq"]
+      enum: ["heading", "paragraph", "code", "video"]
     },
     text: { type: Type.STRING, nullable: true },
     language: { type: Type.STRING, nullable: true },
-    query: { type: Type.STRING, nullable: true },
-    question: { type: Type.STRING, nullable: true },
-    options: { type: Type.ARRAY, items: { type: Type.STRING }, nullable: true },
-    answer: { type: Type.INTEGER, nullable: true },
-    explanation: { type: Type.STRING, nullable: true }
+    query: { type: Type.STRING, nullable: true }
   },
   required: ["type"]
+};
+
+const quizSchema = {
+  type: Type.OBJECT,
+  properties: {
+    question: { type: Type.STRING },
+    options: { type: Type.ARRAY, items: { type: Type.STRING } },
+    answer: { type: Type.INTEGER },
+    explanation: { type: Type.STRING }
+  },
+  required: ["question", "options", "answer", "explanation"]
 };
 
 const lessonSchema = {
@@ -237,9 +244,10 @@ const lessonSchema = {
     objectives: { type: Type.ARRAY, items: { type: Type.STRING } },
     keyTopics: { type: Type.ARRAY, items: { type: Type.STRING } },
     suggestedReadings: { type: Type.ARRAY, items: { type: Type.STRING } },
-    content: { type: Type.ARRAY, items: blockSchema }
+    content: { type: Type.ARRAY, items: blockSchema },
+    quiz: { type: Type.ARRAY, items: quizSchema }
   },
-  required: ["title", "objectives", "keyTopics", "suggestedReadings", "content"]
+  required: ["title", "objectives", "keyTopics", "suggestedReadings", "content", "quiz"]
 };
 
 // Remove null fields and drop malformed blocks
@@ -252,20 +260,28 @@ function cleanBlocks(blocks) {
       }
       return clean;
     })
-    .filter(b => {
-      if (b.type === "mcq") {
-        return (
-          b.question &&
-          Array.isArray(b.options) &&
-          b.options.length >= 2 &&
-          Number.isInteger(b.answer) &&
-          b.answer >= 0 &&
-          b.answer < b.options.length
-        );
-      }
-      if (b.type === "video") return !!b.query;
-      return !!b.text;
-    });
+    .filter(b => (b.type === "video" ? !!b.query : !!b.text));
+}
+
+// Convert valid quiz items into mcq blocks
+function quizToBlocks(quiz) {
+  return (quiz || [])
+    .filter(
+      q =>
+        q.question &&
+        Array.isArray(q.options) &&
+        q.options.length >= 2 &&
+        Number.isInteger(q.answer) &&
+        q.answer >= 0 &&
+        q.answer < q.options.length
+    )
+    .map(q => ({
+      type: "mcq",
+      question: q.question,
+      options: q.options,
+      answer: q.answer,
+      explanation: q.explanation
+    }));
 }
 
 async function generateLessonContent(
@@ -292,15 +308,19 @@ Rules:
 1. objectives: 2-4 clear learning objectives. keyTopics: the main topics covered.
 2. suggestedReadings: 2-4 names of well-known resources or topics to search for.
    Do not include URLs.
-3. content: start with a heading block, then explain concepts step by step in
-   paragraph blocks (text field). Use "simple", "balanced" or "detailed" depth
-   as given in the profile.
-4. Add a code block (text = the code, language = its language) only when the
-   lesson needs it.
+3. content: start with one heading block for the lesson. Then write 3-5 sections,
+   each made of a heading block (the sub-topic) followed by 1-2 paragraph blocks
+   of 3-5 sentences each. Explain step by step with concrete examples, so the
+   whole lesson takes about 10-15 minutes to read. Match the explanation depth
+   given in the profile.
+4. Add code blocks (text = the code, language = its language) only where the
+   lesson needs them. Format code over multiple lines with proper indentation,
+   using line breaks.
 5. Add exactly one video block with a YouTube search query in "query".
    Never include a URL.
-6. End with 4-5 mcq blocks. Each has: question, 3-4 options, answer (the
-   zero-based index of the correct option) and a short explanation.
+6. quiz: 4-5 multiple-choice questions, kept separate from content. Each has a
+   question, 3-4 options, answer (the zero-based index of the correct option)
+   and a short explanation. Do not put questions inside content.
 7. Match the learner's level and do not re-teach their prior knowledge.
 8. Write in ${state.language}.
 `;
@@ -314,8 +334,8 @@ Rules:
     }
   });
 
-  const lesson = JSON.parse(response.text);
-  const content = cleanBlocks(lesson.content);
+  const { quiz, ...lesson } = JSON.parse(response.text);
+  const content = [...cleanBlocks(lesson.content), ...quizToBlocks(quiz)];
 
   if (content.length === 0) {
     throw new Error("Gemini returned no usable lesson content.");
