@@ -47,8 +47,11 @@ const getAllCourses = async (req, res) => {
 // Get one Course by ID
 const getCourseById = async (req, res) => {
     try {
-        const course = await Course.findById(req.params.id)
-            .populate("modules", "title");
+        const course = await Course.findById(req.params.id).populate({
+            path: "modules",
+            select: "title lessons",
+            populate: { path: "lessons", select: "title isEnriched" }
+        });
 
         if (!course) {
             return res.status(404).json({
