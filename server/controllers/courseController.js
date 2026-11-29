@@ -50,7 +50,7 @@ const getCourseById = async (req, res) => {
         const course = await Course.findById(req.params.id).populate({
             path: "modules",
             select: "title lessons",
-            populate: { path: "lessons", select: "title isEnriched" }
+            populate: { path: "lessons", select: "title isEnriched status" }
         });
 
         if (!course) {
