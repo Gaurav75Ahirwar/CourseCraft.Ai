@@ -1,1 +1,40 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --page: #f4f6f8;
+    --surface: #ffffff;
+    --fg: #12203a;
+    --muted: #5b6678;
+    --line: #dde3ea;
+}
+
+.dark {
+    --page: #0e1a2f;
+    --surface: #16243f;
+    --fg: #e8edf5;
+    --muted: #9aa6ba;
+    --line: #26365a;
+}
+
+@theme inline {
+    --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-serif: "Literata Variable", Georgia, serif;
+    --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+    --color-page: var(--page);
+    --color-surface: var(--surface);
+    --color-fg: var(--fg);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-accent: #ffd43b;
+    --color-accent-fg: #12203a;
+}
+
+@layer base {
+    body {
+        background-color: var(--page);
+        color: var(--fg);
+    }
+}
