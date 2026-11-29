@@ -1,3 +1,5 @@
 export default function ParagraphBlock({ block }) {
-  return <p className="mt-3 leading-7 text-slate-700">{block.text}</p>;
+  return (
+    <p className="mt-4 font-serif text-lg leading-8 text-fg/90">{block.text}</p>
+  );
 }

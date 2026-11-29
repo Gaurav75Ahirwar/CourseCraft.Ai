@@ -9,6 +9,7 @@
     --muted: #5b6678;
     --line: #dde3ea;
     --focus: #12203a;
+    --scroll-thumb: #b7c1ce;
 }
 
 .dark {
@@ -18,6 +19,7 @@
     --muted: #9aa6ba;
     --line: #2a3b60;
     --focus: #ffd43b;
+    --scroll-thumb: #3b4f7c;
 }
 
 @theme inline {
@@ -35,6 +37,14 @@
 }
 
 @layer base {
+    html {
+        color-scheme: light;
+    }
+
+    html.dark {
+        color-scheme: dark;
+    }
+
     body {
         background-color: var(--page);
         color: var(--fg);
@@ -44,5 +54,10 @@
     :focus-visible {
         outline: 2px solid var(--focus);
         outline-offset: 2px;
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
     }
 }

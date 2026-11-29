@@ -19,43 +19,68 @@ export default function Course() {
   if (error) return <ErrorMessage message={error} />;
   if (!course) return <LoadingSpinner text="Loading course..." />;
 
+  const lessonCount = course.modules.reduce((n, m) => n + m.lessons.length, 0);
+
   return (
     <div className="mx-auto max-w-3xl">
-      <h2 className="text-3xl font-bold">{course.title}</h2>
-      <p className="mt-2 text-slate-600">{course.description}</p>
+      <header>
+        <h2 className="text-3xl font-bold tracking-tight">{course.title}</h2>
+        <p className="mt-3 leading-relaxed text-muted">{course.description}</p>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {course.tags?.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700"
-          >
-            {tag}
+        {course.tags?.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {course.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-line px-3 py-1 text-xs font-medium text-muted"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          {lessonCount > 0 && (
+            <Link
+              to={`/courses/${courseId}/module/0/lesson/0`}
+              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98]"
+            >
+              Start course
+            </Link>
+          )}
+          <span className="text-sm text-muted">
+            {course.modules.length} modules · {lessonCount} lessons
           </span>
-        ))}
-      </div>
+        </div>
+      </header>
 
-      <div className="mt-8 space-y-6">
+      <div className="mt-10 space-y-5">
         {course.modules.map((mod, mi) => (
           <section
             key={mod._id}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            className="rounded-2xl border border-line bg-surface p-5 shadow-sm"
           >
-            <h3 className="font-semibold">
-              Module {mi + 1}: {mod.title}
-            </h3>
-            <ul className="mt-3 space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Module {mi + 1}
+            </p>
+            <h3 className="mt-1 text-lg font-bold leading-snug">{mod.title}</h3>
+
+            <ul className="mt-3 space-y-0.5">
               {mod.lessons.map((lesson, li) => (
                 <li key={lesson._id}>
                   <Link
                     to={`/courses/${courseId}/module/${mi}/lesson/${li}`}
-                    className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-slate-50"
+                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-page"
                   >
                     <span>
-                      {li + 1}. {lesson.title}
+                      <span className="mr-2 text-muted">{li + 1}.</span>
+                      {lesson.title}
                     </span>
                     {lesson.isEnriched && (
-                      <span className="text-xs text-emerald-600">Ready</span>
+                      <span className="shrink-0 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        Ready
+                      </span>
                     )}
                   </Link>
                 </li>
