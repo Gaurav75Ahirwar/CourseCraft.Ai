@@ -6,6 +6,7 @@ import LessonRenderer from "../components/LessonRenderer";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import StatusIcon from "../components/StatusIcon";
+import LessonMenu from "../components/LessonMenu";
 
 const STATUS_LABEL = {
   not_started: "Not started",
@@ -28,56 +29,78 @@ export default function Lesson() {
 }
 
 function LessonView({ courseId, mi, li }) {
-  const { bump } = useCourseSync();
+  const { version, bump } = useCourseSync();
   const [course, setCourse] = useState(null);
   const [lesson, setLesson] = useState(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Course outline (reloads when anything is renamed, deleted or marked read)
   useEffect(() => {
     let cancelled = false;
 
-    (async () => {
-      try {
-        const courseData = await api.getCourse(courseId);
-        const target = courseData.modules[mi]?.lessons[li];
-        if (!target) throw new Error("Lesson not found");
-        if (!cancelled) setCourse(courseData);
-
-        const lessonData = await api.generateLesson(target._id);
-        if (!cancelled) setLesson(lessonData);
-      } catch (err) {
+    api
+      .getCourse(courseId)
+      .then((data) => {
+        if (!cancelled) setCourse(data);
+      })
+      .catch((err) => {
         if (!cancelled) setError(err.message);
-      }
-    })();
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [courseId, mi, li]);
+  }, [courseId, version]);
+
+  const target = course?.modules[mi]?.lessons[li];
+  const targetId = target?._id;
+  const notFound = course !== null && !target;
+
+  // The lesson itself (generated the first time it is opened)
+  useEffect(() => {
+    if (!targetId) return;
+    let cancelled = false;
+
+    api
+      .generateLesson(targetId)
+      .then((data) => {
+        if (!cancelled) setLesson(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [targetId]);
+
+  // The course data is the single source of truth for the status
+  const status = target?.status ?? "not_started";
+  const isDone = status === "done";
+  const shownStatus = status === "not_started" ? "reading" : status;
+  const lessonId = lesson?._id;
 
   // Opening a lesson moves it from "not started" to "reading"
   // (prefetched lessons don't count, only the one on screen)
   useEffect(() => {
-    if (!lesson || lesson.status !== "not_started") return;
+    if (!lessonId || status !== "not_started") return;
 
     api
-      .updateLesson(lesson._id, { status: "reading" })
-      .then(() => {
-        setLesson((l) => (l ? { ...l, status: "reading" } : l));
-        bump();
-      })
+      .updateLesson(lessonId, { status: "reading" })
+      .then(bump)
       .catch(() => {});
-  }, [lesson, bump]);
+  }, [lessonId, status, bump]);
 
   const toggleRead = async () => {
     if (!lesson || saving) return;
-    const nextStatus = lesson.status === "done" ? "reading" : "done";
 
     setSaving(true);
     try {
-      await api.updateLesson(lesson._id, { status: nextStatus });
-      setLesson((l) => ({ ...l, status: nextStatus }));
+      await api.updateLesson(lesson._id, {
+        status: isDone ? "reading" : "done",
+      });
       bump();
     } catch (err) {
       setError(err.message);
@@ -107,10 +130,8 @@ function LessonView({ courseId, mi, li }) {
     api.generateLesson(nextId).catch(() => {}); // errors retry when the user opens it
   }, [lessonLoaded, nextId, nextReady]);
 
-  const lessonTitle = course?.modules[mi]?.lessons[li]?.title ?? "";
   const lessonPath = (p) =>
     `/courses/${courseId}/module/${p.mIdx}/lesson/${p.lIdx}`;
-  const isDone = lesson?.status === "done";
 
   return (
     <article className="mx-auto max-w-2xl">
@@ -126,20 +147,31 @@ function LessonView({ courseId, mi, li }) {
           Module {mi + 1} · {course.modules[mi]?.title}
         </p>
       )}
-      <h2 className="mt-2 text-3xl font-bold leading-tight tracking-tight">
-        {lessonTitle}
-      </h2>
 
-      {lesson && (
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <h2 className="text-3xl font-bold leading-tight tracking-tight">
+          {target?.title ?? ""}
+        </h2>
+        {target && (
+          <LessonMenu
+            lesson={target}
+            courseId={courseId}
+            showStatus={false}
+            className="mt-1.5"
+          />
+        )}
+      </div>
+
+      {lesson && target && (
         <p className="mt-3 flex items-center gap-2 text-sm text-muted">
-          <StatusIcon status={lesson.status} />
-          {STATUS_LABEL[lesson.status] ?? STATUS_LABEL.not_started}
+          <StatusIcon status={shownStatus} />
+          {STATUS_LABEL[shownStatus]}
         </p>
       )}
 
-      <ErrorMessage message={error} />
+      <ErrorMessage message={error || (notFound ? "Lesson not found." : "")} />
 
-      {!lesson && !error && (
+      {!lesson && !error && !notFound && (
         <div className="mt-8">
           <LoadingSpinner text="Preparing this lesson. The first time takes a little while..." />
         </div>
