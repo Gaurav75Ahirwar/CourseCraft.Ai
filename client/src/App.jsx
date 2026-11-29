@@ -1,12 +1,20 @@
-import "./App.css";
+import { Routes, Route } from "react-router-dom";
+import Layout from "./components/Layout";
+import Home from "./pages/Home";
+import Course from "./pages/Course";
+import Lesson from "./pages/Lesson";
 
-function App() {
+export default function App() {
   return (
-    <>
-      <div>welcome to Course Craft.ai</div>
-      <div>Learn anything with just a text!!</div>
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="courses/:courseId" element={<Course />} />
+        <Route
+          path="courses/:courseId/module/:moduleIndex/lesson/:lessonIndex"
+          element={<Lesson />}
+        />
+      </Route>
+    </Routes>
   );
 }
-
-export default App;
