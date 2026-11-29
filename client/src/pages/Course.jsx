@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../utils/api";
+import { countProgress, findResume } from "../utils/progress";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
+import StatusIcon from "../components/StatusIcon";
+import ProgressBar from "../components/ProgressBar";
 
 export default function Course() {
   const { courseId } = useParams();
@@ -19,7 +22,10 @@ export default function Course() {
   if (error) return <ErrorMessage message={error} />;
   if (!course) return <LoadingSpinner text="Loading course..." />;
 
-  const lessonCount = course.modules.reduce((n, m) => n + m.lessons.length, 0);
+  const { done, total } = countProgress(course);
+  const resume = findResume(course);
+  const startLabel =
+    done === 0 ? "Start course" : done === total ? "Review course" : "Continue";
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -40,19 +46,24 @@ export default function Course() {
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          {lessonCount > 0 && (
-            <Link
-              to={`/courses/${courseId}/module/0/lesson/0`}
-              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98]"
-            >
-              Start course
-            </Link>
-          )}
-          <span className="text-sm text-muted">
-            {course.modules.length} modules · {lessonCount} lessons
-          </span>
+        <div className="mt-6 max-w-md">
+          <div className="mb-1.5 flex justify-between text-xs text-muted">
+            <span>{course.modules.length} modules</span>
+            <span>
+              {done} of {total} lessons read
+            </span>
+          </div>
+          <ProgressBar done={done} total={total} />
         </div>
+
+        {total > 0 && (
+          <Link
+            to={`/courses/${courseId}/module/${resume.mi}/lesson/${resume.li}`}
+            className="mt-6 inline-block rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98]"
+          >
+            {startLabel}
+          </Link>
+        )}
       </header>
 
       <div className="mt-10 space-y-5">
@@ -71,17 +82,13 @@ export default function Course() {
                 <li key={lesson._id}>
                   <Link
                     to={`/courses/${courseId}/module/${mi}/lesson/${li}`}
-                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-page"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-page"
                   >
+                    <StatusIcon status={lesson.status} />
                     <span>
                       <span className="mr-2 text-muted">{li + 1}.</span>
                       {lesson.title}
                     </span>
-                    {lesson.isEnriched && (
-                      <span className="shrink-0 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        Ready
-                      </span>
-                    )}
                   </Link>
                 </li>
               ))}
