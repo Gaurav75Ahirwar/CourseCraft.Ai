@@ -1,0 +1,183 @@
+import { useEffect, useState } from "react";
+import { NavLink, Link, useMatch } from "react-router-dom";
+import { api } from "../utils/api";
+import { useTheme } from "../hooks/useTheme";
+import Icon from "./Icon";
+
+const LAST_COURSE_KEY = "lastCourseId";
+
+function readLastCourse() {
+  try {
+    return localStorage.getItem(LAST_COURSE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+const linkClass = ({ isActive }) =>
+  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
+    isActive ? "bg-accent text-accent-fg" : "text-fg hover:bg-page"
+  }`;
+
+function CourseNav({ course, activeM, activeL, onNavigate }) {
+  // Only one module is open at a time; the active lesson's module starts open
+  const [open, setOpen] = useState(activeM ?? 0);
+
+  return (
+    <div className="mt-6 border-t border-line pt-4">
+      <Link
+        to={`/courses/${course._id}`}
+        onClick={onNavigate}
+        title={course.title}
+        className="block px-3 text-sm font-bold leading-snug hover:underline"
+      >
+        <span className="line-clamp-2">{course.title}</span>
+      </Link>
+
+      <ul className="mt-3 space-y-1">
+        {course.modules.map((mod, mi) => (
+          <li key={mod._id}>
+            <button
+              type="button"
+              onClick={() => setOpen(open === mi ? -1 : mi)}
+              aria-expanded={open === mi}
+              title={mod.title}
+              className="flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-page"
+            >
+              <Icon
+                name={open === mi ? "chevronDown" : "chevronRight"}
+                className="mt-0.5 h-4 w-4 shrink-0 text-muted"
+              />
+              <span className="line-clamp-2">
+                {mi + 1}. {mod.title}
+              </span>
+            </button>
+
+            {open === mi && (
+              <ul className="ml-4 mt-1 space-y-0.5 border-l border-line pl-2">
+                {mod.lessons.map((lesson, li) => {
+                  const isActive = mi === activeM && li === activeL;
+                  return (
+                    <li key={lesson._id}>
+                      <Link
+                        to={`/courses/${course._id}/module/${mi}/lesson/${li}`}
+                        onClick={onNavigate}
+                        title={lesson.title}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex items-start rounded-lg px-2 py-1.5 text-sm ${
+                          isActive
+                            ? "bg-accent font-semibold text-accent-fg"
+                            : "text-muted hover:bg-page hover:text-fg"
+                        }`}
+                      >
+                        <span className="line-clamp-2">
+                          {li + 1}. {lesson.title}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function SidebarNavigation({ onNavigate }) {
+  const { theme, toggleTheme } = useTheme();
+
+  const routeCourseId = useMatch("/courses/:courseId/*")?.params.courseId;
+  const lessonMatch = useMatch(
+    "/courses/:courseId/module/:moduleIndex/lesson/:lessonIndex",
+  );
+  const activeM = lessonMatch ? Number(lessonMatch.params.moduleIndex) : null;
+  const activeL = lessonMatch ? Number(lessonMatch.params.lessonIndex) : null;
+
+  // Outside a course page, keep showing the course opened last
+  const courseId = routeCourseId || readLastCourse();
+  const [course, setCourse] = useState(null);
+
+  useEffect(() => {
+    if (!routeCourseId) return;
+    try {
+      localStorage.setItem(LAST_COURSE_KEY, routeCourseId);
+    } catch {
+      // storage unavailable
+    }
+  }, [routeCourseId]);
+
+  useEffect(() => {
+    if (!courseId) return;
+    let cancelled = false;
+
+    api
+      .getCourse(courseId)
+      .then((data) => {
+        if (!cancelled) setCourse(data);
+      })
+      .catch(() => {
+        if (!cancelled) setCourse(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId]);
+
+  const shown = course && course._id === courseId ? course : null;
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="px-4 pb-3 pt-5">
+        <Link to="/" onClick={onNavigate} className="text-xl font-extrabold">
+          CourseCraft
+        </Link>
+      </div>
+
+      <nav className="space-y-1 px-2">
+        <NavLink to="/" end onClick={onNavigate} className={linkClass}>
+          <Icon name="home" /> Dashboard
+        </NavLink>
+        <NavLink to="/courses" end onClick={onNavigate} className={linkClass}>
+          <Icon name="book" /> Courses
+        </NavLink>
+      </nav>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+        {shown && (
+          <CourseNav
+            key={`${shown._id}-${activeM}`}
+            course={shown}
+            activeM={activeM}
+            activeL={activeL}
+            onNavigate={onNavigate}
+          />
+        )}
+      </div>
+
+      <div className="flex items-center gap-1 border-t border-line p-2">
+        <NavLink
+          to="/user"
+          end
+          onClick={onNavigate}
+          className={(state) => `${linkClass(state)} flex-1`}
+        >
+          <Icon name="user" /> Profile
+        </NavLink>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={
+            theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          }
+          className="rounded-lg p-2 text-muted hover:bg-page hover:text-fg"
+        >
+          <Icon name={theme === "dark" ? "sun" : "moon"} />
+        </button>
+      </div>
+    </div>
+  );
+}
