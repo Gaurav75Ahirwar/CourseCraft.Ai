@@ -72,25 +72,27 @@ function LessonView({ courseId, mi, li }) {
     `/courses/${courseId}/module/${p.mIdx}/lesson/${p.lIdx}`;
 
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="mx-auto max-w-2xl">
       <Link
         to={`/courses/${courseId}`}
-        className="text-sm text-indigo-600 hover:underline"
+        className="text-sm text-muted transition hover:text-fg"
       >
         ← {course?.title || "Back to course"}
       </Link>
 
       {course && (
-        <p className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">
-          Module {mi + 1}: {course.modules[mi]?.title}
+        <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-muted">
+          Module {mi + 1} · {course.modules[mi]?.title}
         </p>
       )}
-      <h2 className="mt-1 text-3xl font-bold">{lessonTitle}</h2>
+      <h2 className="mt-2 text-3xl font-bold leading-tight tracking-tight">
+        {lessonTitle}
+      </h2>
 
       <ErrorMessage message={error} />
 
       {!lesson && !error && (
-        <div className="mt-6">
+        <div className="mt-8">
           <LoadingSpinner text="Preparing this lesson. The first time takes a little while..." />
         </div>
       )}
@@ -98,11 +100,9 @@ function LessonView({ courseId, mi, li }) {
       {lesson && (
         <>
           {lesson.objectives?.length > 0 && (
-            <section className="mt-6 rounded-xl bg-indigo-50 p-5">
-              <h3 className="font-semibold text-indigo-900">
-                What you'll learn
-              </h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-indigo-900">
+            <section className="mt-8 rounded-2xl border border-line border-l-4 border-l-accent bg-surface p-5">
+              <h3 className="font-semibold">What you'll learn</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted">
                 {lesson.objectives.map((o, i) => (
                   <li key={i}>{o}</li>
                 ))}
@@ -115,7 +115,7 @@ function LessonView({ courseId, mi, li }) {
               {lesson.keyTopics.map((t, i) => (
                 <span
                   key={i}
-                  className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700"
+                  className="rounded-full border border-line px-3 py-1 text-xs font-medium text-muted"
                 >
                   {t}
                 </span>
@@ -126,9 +126,9 @@ function LessonView({ courseId, mi, li }) {
           <LessonRenderer content={lesson.content} />
 
           {lesson.suggestedReadings?.length > 0 && (
-            <section className="mt-10">
+            <section className="mt-12">
               <h3 className="text-xl font-bold">Suggested reading</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
                 {lesson.suggestedReadings.map((r, i) => (
                   <li key={i}>{r}</li>
                 ))}
@@ -139,11 +139,11 @@ function LessonView({ courseId, mi, li }) {
       )}
 
       {course && (
-        <nav className="mt-10 flex justify-between border-t border-slate-200 pt-6 text-sm font-medium">
+        <nav className="mt-12 flex items-center justify-between gap-3 border-t border-line pt-6 text-sm font-medium">
           {prev ? (
             <Link
               to={lessonPath(prev)}
-              className="text-indigo-600 hover:underline"
+              className="rounded-xl border border-line px-4 py-2 transition hover:border-fg/40"
             >
               ← Previous
             </Link>
@@ -153,7 +153,7 @@ function LessonView({ courseId, mi, li }) {
           {next ? (
             <Link
               to={lessonPath(next)}
-              className="text-indigo-600 hover:underline"
+              className="rounded-xl bg-accent px-4 py-2 font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98]"
             >
               Next →
             </Link>

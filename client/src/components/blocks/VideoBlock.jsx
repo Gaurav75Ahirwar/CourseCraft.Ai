@@ -8,11 +8,13 @@ export default function VideoBlock({ block }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300"
+      className="mt-5 flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm transition hover:border-fg/30 hover:shadow-md"
     >
-      <span className="text-2xl">▶</span>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg">
+        ▶
+      </span>
       <span>
-        <span className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+        <span className="block text-xs font-medium uppercase tracking-wide text-muted">
           Watch on YouTube
         </span>
         <span className="text-sm font-semibold">{block.query}</span>
