@@ -7,17 +7,25 @@ import ErrorMessage from "../components/ErrorMessage";
 
 export default function Lesson() {
   const { courseId, moduleIndex, lessonIndex } = useParams();
-  const mi = Number(moduleIndex);
-  const li = Number(lessonIndex);
 
+  // A new key remounts the page for each lesson, which resets its state
+  return (
+    <LessonView
+      key={`${courseId}-${moduleIndex}-${lessonIndex}`}
+      courseId={courseId}
+      mi={Number(moduleIndex)}
+      li={Number(lessonIndex)}
+    />
+  );
+}
+
+function LessonView({ courseId, mi, li }) {
   const [course, setCourse] = useState(null);
   const [lesson, setLesson] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    setLesson(null);
-    setError("");
 
     (async () => {
       try {
