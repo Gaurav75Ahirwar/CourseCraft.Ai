@@ -9,8 +9,8 @@ export default function QuestionCard({ question, onAnswer, onReset }) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="font-semibold">{question.question}</p>
+    <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+      <p className="text-lg font-semibold">{question.question}</p>
 
       {question.options ? (
         <div className="mt-4 flex flex-wrap gap-2">
@@ -18,7 +18,7 @@ export default function QuestionCard({ question, onAnswer, onReset }) {
             <button
               key={option}
               onClick={() => onAnswer(option)}
-              className="rounded-lg border border-indigo-200 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50"
+              className="rounded-xl border border-line px-4 py-2 text-sm font-medium transition hover:border-accent hover:bg-accent/15 active:scale-[0.98]"
             >
               {option}
             </button>
@@ -29,12 +29,12 @@ export default function QuestionCard({ question, onAnswer, onReset }) {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="flex-1 rounded-xl border border-line bg-page px-3 py-2 text-sm text-fg focus:border-fg/40 focus:outline-none"
           />
           <button
             type="submit"
             disabled={!text.trim()}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98] disabled:opacity-40"
           >
             Next
           </button>
@@ -43,7 +43,7 @@ export default function QuestionCard({ question, onAnswer, onReset }) {
 
       <button
         onClick={onReset}
-        className="mt-4 text-xs text-slate-500 hover:underline"
+        className="mt-5 text-xs text-muted hover:text-fg hover:underline"
       >
         Start over
       </button>

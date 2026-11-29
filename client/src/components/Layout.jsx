@@ -1,35 +1,47 @@
-import { Outlet, NavLink } from "react-router-dom";
-
-const linkClass = ({ isActive }) =>
-  `block rounded-lg px-3 py-2 text-sm font-medium ${
-    isActive
-      ? "bg-indigo-50 text-indigo-700"
-      : "text-slate-600 hover:bg-slate-100"
-  }`;
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
+import SidebarNavigation from "./SidebarNavigation";
+import Icon from "./Icon";
 
 export default function Layout() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const closeDrawer = () => setDrawerOpen(false);
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 md:flex">
+    <div className="min-h-screen bg-page font-sans text-fg md:flex">
       {/* Mobile top bar */}
-      <header className="border-b border-slate-200 bg-white p-4 md:hidden">
-        <span className="text-lg font-bold text-indigo-600">
-          CourseCraft.ai
-        </span>
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-surface px-4 py-3 md:hidden">
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label="Open menu"
+          className="rounded-lg p-1.5 hover:bg-page"
+        >
+          <Icon name="menu" />
+        </button>
+        <span className="text-lg font-extrabold">CourseCraft</span>
       </header>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white p-4 md:block">
-        <h1 className="mb-6 text-xl font-bold text-indigo-600">
-          CourseCraft.ai
-        </h1>
-        <nav className="space-y-1">
-          <NavLink to="/" end className={linkClass}>
-            Home
-          </NavLink>
-        </nav>
+      <aside className="sticky top-3 m-3 hidden h-[calc(100vh-1.5rem)] w-72 shrink-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm md:block">
+        <SidebarNavigation />
       </aside>
 
-      <main className="flex-1 p-4 md:p-8">
+      {/* Mobile drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={closeDrawer}
+            aria-hidden="true"
+          />
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85%] bg-surface shadow-xl">
+            <SidebarNavigation onNavigate={closeDrawer} />
+          </aside>
+        </div>
+      )}
+
+      <main className="min-w-0 flex-1 p-4 md:px-10 md:py-8">
         <Outlet />
       </main>
     </div>
