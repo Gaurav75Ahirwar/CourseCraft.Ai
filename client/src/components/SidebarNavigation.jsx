@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useMatch } from "react-router-dom";
 import { api } from "../utils/api";
+import { countProgress } from "../utils/progress";
 import { useTheme } from "../hooks/useTheme";
+import { useCourseSync } from "../hooks/useCourseSync";
 import Icon from "./Icon";
+import StatusIcon from "./StatusIcon";
+import ProgressBar from "./ProgressBar";
 
 const LAST_COURSE_KEY = "lastCourseId";
 
@@ -22,6 +26,7 @@ const linkClass = ({ isActive }) =>
 function CourseNav({ course, activeM, activeL, onNavigate }) {
   // Only one module is open at a time; the active lesson's module starts open
   const [open, setOpen] = useState(activeM ?? 0);
+  const { done, total } = countProgress(course);
 
   return (
     <div className="mt-6 border-t border-line pt-4">
@@ -33,6 +38,13 @@ function CourseNav({ course, activeM, activeL, onNavigate }) {
       >
         <span className="line-clamp-2">{course.title}</span>
       </Link>
+
+      <div className="mt-3 px-3">
+        <ProgressBar done={done} total={total} />
+        <p className="mt-1.5 text-xs text-muted">
+          {done} of {total} lessons read
+        </p>
+      </div>
 
       <ul className="mt-3 space-y-1">
         {course.modules.map((mod, mi) => (
@@ -63,17 +75,17 @@ function CourseNav({ course, activeM, activeL, onNavigate }) {
                         to={`/courses/${course._id}/module/${mi}/lesson/${li}`}
                         onClick={onNavigate}
                         title={lesson.title}
-                        aria-current={
+                        aria-current={isActive ? "page" : undefined}
+                        className={`flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm ${
                           isActive
                             ? "bg-accent/25 font-semibold text-fg"
                             : "text-muted hover:bg-page hover:text-fg"
-                        }
-                        className={`flex items-start rounded-lg px-2 py-1.5 text-sm ${
-                          isActive
-                            ? "bg-accent font-semibold text-accent-fg"
-                            : "text-muted hover:bg-page hover:text-fg"
                         }`}
                       >
+                        <StatusIcon
+                          status={lesson.status}
+                          className="mt-0.5 h-4 w-4"
+                        />
                         <span className="line-clamp-2">
                           {li + 1}. {lesson.title}
                         </span>
@@ -92,6 +104,7 @@ function CourseNav({ course, activeM, activeL, onNavigate }) {
 
 export default function SidebarNavigation({ onNavigate }) {
   const { theme, toggleTheme } = useTheme();
+  const { version } = useCourseSync();
 
   const routeCourseId = useMatch("/courses/:courseId/*")?.params.courseId;
   const lessonMatch = useMatch(
@@ -113,6 +126,7 @@ export default function SidebarNavigation({ onNavigate }) {
     }
   }, [routeCourseId]);
 
+  // Reloads when the course changes or when `version` is bumped (e.g. a lesson was marked read)
   useEffect(() => {
     if (!courseId) return;
     let cancelled = false;
@@ -129,7 +143,7 @@ export default function SidebarNavigation({ onNavigate }) {
     return () => {
       cancelled = true;
     };
-  }, [courseId]);
+  }, [courseId, version]);
 
   const shown = course && course._id === courseId ? course : null;
 

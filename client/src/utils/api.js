@@ -24,4 +24,6 @@ export const api = {
     generateLesson: (lessonId) => post(`/api/generate/lessons/${lessonId}`),
     getCourses: () => request("/api/courses"),
     getCourse: (id) => request(`/api/courses/${id}`),
+    updateLesson: (id, data) =>
+        request(`/api/lessons/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
 };

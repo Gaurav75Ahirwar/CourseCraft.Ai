@@ -19,6 +19,15 @@ const lessonSchema = new mongoose.Schema(
             type: Boolean,
             default: false
         },
+        status: {
+            type: String,
+            enum: ["not_started", "reading", "done"],
+            default: "not_started"
+        },
+        completedAt: {
+            type: Date,
+            default: null
+        },
         module: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Module",

@@ -100,10 +100,15 @@ const updateLesson = async (req, res) => {
     try {
         const updates = {};
 
-        for (const field of ["title", "content"]) {
+        for (const field of ["title", "content", "status"]) {
             if (req.body[field] !== undefined) {
                 updates[field] = req.body[field];
             }
+        }
+
+        // Keep the completion date in step with the status
+        if (updates.status !== undefined) {
+            updates.completedAt = updates.status === "done" ? new Date() : null;
         }
 
         if (Object.keys(updates).length === 0) {
