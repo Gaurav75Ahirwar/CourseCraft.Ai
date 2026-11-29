@@ -15,8 +15,8 @@ function readLastCourse() {
 }
 
 const linkClass = ({ isActive }) =>
-  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-    isActive ? "bg-accent text-accent-fg" : "text-fg hover:bg-page"
+  `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+    isActive ? "bg-accent/25 text-fg" : "text-muted hover:bg-page hover:text-fg"
   }`;
 
 function CourseNav({ course, activeM, activeL, onNavigate }) {
@@ -63,7 +63,11 @@ function CourseNav({ course, activeM, activeL, onNavigate }) {
                         to={`/courses/${course._id}/module/${mi}/lesson/${li}`}
                         onClick={onNavigate}
                         title={lesson.title}
-                        aria-current={isActive ? "page" : undefined}
+                        aria-current={
+                          isActive
+                            ? "bg-accent/25 font-semibold text-fg"
+                            : "text-muted hover:bg-page hover:text-fg"
+                        }
                         className={`flex items-start rounded-lg px-2 py-1.5 text-sm ${
                           isActive
                             ? "bg-accent font-semibold text-accent-fg"

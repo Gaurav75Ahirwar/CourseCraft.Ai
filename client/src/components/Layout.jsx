@@ -23,7 +23,7 @@ export default function Layout() {
       </header>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-line bg-surface md:block">
+      <aside className="sticky top-3 m-3 hidden h-[calc(100vh-1.5rem)] w-72 shrink-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm md:block">
         <SidebarNavigation />
       </aside>
 
@@ -41,7 +41,7 @@ export default function Layout() {
         </div>
       )}
 
-      <main className="min-w-0 flex-1 p-4 md:p-8">
+      <main className="min-w-0 flex-1 p-4 md:px-10 md:py-8">
         <Outlet />
       </main>
     </div>

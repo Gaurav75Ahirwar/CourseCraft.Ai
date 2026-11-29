@@ -1,29 +1,69 @@
 import { useState } from "react";
 
+const EXAMPLES = [
+  "Intro to React Hooks",
+  "Basics of Copyright Law",
+  "Python for beginners",
+];
+
 export default function PromptForm({ onSubmit }) {
   const [text, setText] = useState("");
+  const canSubmit = text.trim().length > 0;
+
+  const submit = () => {
+    if (canSubmit) onSubmit(text.trim());
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (text.trim()) onSubmit(text.trim());
+    submit();
+  };
+
+  const handleKeyDown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      submit();
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        rows={4}
-        placeholder="e.g. I want to learn Node.js and build a REST API. I know JavaScript basics."
-        className="w-full rounded-xl border border-slate-300 bg-white p-4 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-      />
-      <button
-        type="submit"
-        disabled={!text.trim()}
-        className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        Generate course
-      </button>
+    <form onSubmit={handleSubmit}>
+      <div className="rounded-2xl border border-line bg-surface p-3 shadow-sm transition focus-within:border-fg/40 focus-within:shadow-md">
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={handleKeyDown}
+          rows={3}
+          aria-label="What do you want to learn?"
+          placeholder="e.g. I want to learn Node.js and build a REST API. I know JavaScript basics."
+          className="max-h-60 min-h-24 w-full resize-none bg-transparent p-2 text-base text-fg placeholder:text-muted/70 focus:outline-none"
+        />
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <span className="hidden pl-2 text-xs text-muted sm:block">
+            Ctrl + Enter to generate
+          </span>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="ml-auto rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Generate course
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {EXAMPLES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => setText(example)}
+            className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-fg/40 hover:text-fg"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
     </form>
   );
 }

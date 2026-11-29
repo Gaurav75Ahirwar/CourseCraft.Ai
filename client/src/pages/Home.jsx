@@ -52,30 +52,34 @@ export default function Home() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h2 className="text-3xl font-bold">Learn anything with just a text</h2>
-      <p className="mt-2 text-slate-600">
-        Describe what you want to learn. Add your level, goals or prior
-        knowledge if you like.
-      </p>
+    <div className="mx-auto max-w-5xl space-y-12">
+      <section className="max-w-3xl">
+        <h2 className="text-3xl font-bold tracking-tight">
+          What do you want to learn?
+        </h2>
+        <p className="mt-2 text-muted">
+          Describe a topic. Add your level, goals or prior knowledge if you
+          like, and we will build the course around you.
+        </p>
 
-      <div className="mt-6">
-        {loading ? (
-          <LoadingSpinner text={loadingText} />
-        ) : question ? (
-          <QuestionCard
-            key={question.field}
-            question={question}
-            onAnswer={handleAnswer}
-            onReset={reset}
-          />
-        ) : (
-          <PromptForm onSubmit={handlePrompt} />
-        )}
-        <ErrorMessage message={error} />
-      </div>
+        <div className="mt-6">
+          {loading ? (
+            <LoadingSpinner text={loadingText} />
+          ) : question ? (
+            <QuestionCard
+              key={question.field}
+              question={question}
+              onAnswer={handleAnswer}
+              onReset={reset}
+            />
+          ) : (
+            <PromptForm onSubmit={handlePrompt} />
+          )}
+          <ErrorMessage message={error} />
+        </div>
+      </section>
 
-      {!loading && <CourseList />}
+      {!loading && <CourseList limit={3} />}
     </div>
   );
 }

@@ -8,6 +8,7 @@
     --fg: #12203a;
     --muted: #5b6678;
     --line: #dde3ea;
+    --focus: #12203a;
 }
 
 .dark {
@@ -15,7 +16,8 @@
     --surface: #16243f;
     --fg: #e8edf5;
     --muted: #9aa6ba;
-    --line: #26365a;
+    --line: #2a3b60;
+    --focus: #ffd43b;
 }
 
 @theme inline {
@@ -36,5 +38,11 @@
     body {
         background-color: var(--page);
         color: var(--fg);
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
     }
 }
