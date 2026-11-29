@@ -56,6 +56,17 @@ function LessonView({ courseId, mi, li }) {
   const prev = pos > 0 ? flat[pos - 1] : null;
   const next = pos >= 0 && pos < flat.length - 1 ? flat[pos + 1] : null;
 
+  // Generate the next lesson in the background so "Next" feels instant
+  const nextLesson = next ? course.modules[next.mIdx].lessons[next.lIdx] : null;
+  const nextId = nextLesson?._id;
+  const nextReady = nextLesson ? nextLesson.isEnriched : true;
+  const lessonLoaded = lesson !== null;
+
+  useEffect(() => {
+    if (!lessonLoaded || !nextId || nextReady) return;
+    api.generateLesson(nextId).catch(() => {}); // errors retry when the user opens it
+  }, [lessonLoaded, nextId, nextReady]);
+
   const lessonTitle = course?.modules[mi]?.lessons[li]?.title ?? "";
   const lessonPath = (p) =>
     `/courses/${courseId}/module/${p.mIdx}/lesson/${p.lIdx}`;
