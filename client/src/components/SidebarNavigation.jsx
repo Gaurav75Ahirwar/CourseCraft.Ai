@@ -8,16 +8,7 @@ import LessonMenu from "./LessonMenu";
 import Icon from "./Icon";
 import StatusIcon from "./StatusIcon";
 import ProgressBar from "./ProgressBar";
-
-const LAST_COURSE_KEY = "lastCourseId";
-
-function readLastCourse() {
-  try {
-    return localStorage.getItem(LAST_COURSE_KEY);
-  } catch {
-    return null;
-  }
-}
+import { getLastCourseId, setLastCourseId } from "../utils/lastCourse";
 
 const linkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
@@ -126,16 +117,11 @@ export default function SidebarNavigation({ onNavigate }) {
   const activeL = lessonMatch ? Number(lessonMatch.params.lessonIndex) : null;
 
   // Outside a course page, keep showing the course opened last
-  const courseId = routeCourseId || readLastCourse();
+  const courseId = routeCourseId || getLastCourseId();
   const [course, setCourse] = useState(null);
 
   useEffect(() => {
-    if (!routeCourseId) return;
-    try {
-      localStorage.setItem(LAST_COURSE_KEY, routeCourseId);
-    } catch {
-      // storage unavailable
-    }
+    if (routeCourseId) setLastCourseId(routeCourseId);
   }, [routeCourseId]);
 
   // Reloads when the course changes or when `version` is bumped (e.g. a lesson was marked read)
