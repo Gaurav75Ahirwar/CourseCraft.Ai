@@ -5,9 +5,9 @@ const Lesson = require("../models/Lesson");
 // Create a Course
 const createCourse = async (req, res) => {
     try {
-        const { title, description, creator, tags } = req.body;
+        const { title, description, tags } = req.body;
 
-        const course = await Course.create({ title, description, creator, tags });
+        const course = await Course.create({ title, description, creator: req.user.sub, tags });
 
         res.status(201).json({
             message: "Course created successfully",
@@ -29,42 +29,44 @@ const createCourse = async (req, res) => {
     }
 };
 
-// Get all Courses (with lesson counts for progress bars)
+// Get the logged-in user's courses (with lesson counts for progress bars)
 const getAllCourses = async (req, res) => {
     try {
-        const courses = await Course.find()
+        const courses = await Course.find({ creator: req.user.sub })
             .select("title description tags createdAt")
             .sort({ createdAt: -1 })
             .lean();
 
-        const counts = await Lesson.aggregate([
-            {
-                $lookup: {
-                    from: "modules",
-                    localField: "module",
-                    foreignField: "_id",
-                    as: "mod"
-                }
-            },
-            { $unwind: "$mod" },
-            {
-                $group: {
-                    _id: "$mod.course",
-                    total: { $sum: 1 },
-                    done: {
-                        $sum: { $cond: [{ $eq: ["$status", "done"] }, 1, 0] }
-                    }
-                }
-            }
-        ]);
+        const modules = await Module.find({
+            course: { $in: courses.map((c) => c._id) }
+        })
+            .select("course")
+            .lean();
 
-        const byCourse = new Map(counts.map((c) => [String(c._id), c]));
+        const courseOfModule = new Map(
+            modules.map((m) => [String(m._id), String(m.course)])
+        );
+
+        const lessons = await Lesson.find({
+            module: { $in: modules.map((m) => m._id) }
+        })
+            .select("module status")
+            .lean();
+
+        const totals = new Map();
+        for (const lesson of lessons) {
+            const courseId = courseOfModule.get(String(lesson.module));
+            const t = totals.get(courseId) ?? { total: 0, done: 0 };
+            t.total += 1;
+            if (lesson.status === "done") t.done += 1;
+            totals.set(courseId, t);
+        }
 
         res.status(200).json(
             courses.map((c) => ({
                 ...c,
-                lessonCount: byCourse.get(String(c._id))?.total ?? 0,
-                doneCount: byCourse.get(String(c._id))?.done ?? 0
+                lessonCount: totals.get(String(c._id))?.total ?? 0,
+                doneCount: totals.get(String(c._id))?.done ?? 0
             }))
         );
     } catch (err) {

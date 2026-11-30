@@ -75,8 +75,7 @@ const generateCourse = async (req, res) => {
 
         const outline = await generateCourseOutline(state);
 
-        // TODO: replace "anonymous" with req.user.sub after Auth0
-        const creator = req.user?.sub || "anonymous";
+        const creator = req.user.sub;
         const saved = await saveOutline(outline, state, creator);
 
         const course = await Course.findById(saved._id).populate({
