@@ -26,4 +26,8 @@ export const api = {
     getCourse: (id) => request(`/api/courses/${id}`),
     updateLesson: (id, data) =>
         request(`/api/lessons/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    deleteLesson: (id) => request(`/api/lessons/${id}`, { method: "DELETE" }),
+    updateModule: (id, data) =>
+        request(`/api/modules/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    deleteModule: (id) => request(`/api/modules/${id}`, { method: "DELETE" }),
 };

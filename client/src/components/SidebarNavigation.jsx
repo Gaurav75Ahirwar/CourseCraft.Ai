@@ -4,6 +4,7 @@ import { api } from "../utils/api";
 import { countProgress } from "../utils/progress";
 import { useTheme } from "../hooks/useTheme";
 import { useCourseSync } from "../hooks/useCourseSync";
+import LessonMenu from "./LessonMenu";
 import Icon from "./Icon";
 import StatusIcon from "./StatusIcon";
 import ProgressBar from "./ProgressBar";
@@ -71,25 +72,36 @@ function CourseNav({ course, activeM, activeL, onNavigate }) {
                   const isActive = mi === activeM && li === activeL;
                   return (
                     <li key={lesson._id}>
-                      <Link
-                        to={`/courses/${course._id}/module/${mi}/lesson/${li}`}
-                        onClick={onNavigate}
-                        title={lesson.title}
-                        aria-current={isActive ? "page" : undefined}
-                        className={`flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm ${
-                          isActive
-                            ? "bg-accent/25 font-semibold text-fg"
-                            : "text-muted hover:bg-page hover:text-fg"
+                      <div
+                        className={`group flex items-start rounded-lg ${
+                          isActive ? "bg-accent/25" : "hover:bg-page"
                         }`}
                       >
-                        <StatusIcon
-                          status={lesson.status}
-                          className="mt-0.5 h-4 w-4"
+                        <Link
+                          to={`/courses/${course._id}/module/${mi}/lesson/${li}`}
+                          onClick={onNavigate}
+                          title={lesson.title}
+                          aria-current={isActive ? "page" : undefined}
+                          className={`flex min-w-0 flex-1 items-start gap-2 px-2 py-1.5 text-sm ${
+                            isActive
+                              ? "font-semibold text-fg"
+                              : "text-muted group-hover:text-fg"
+                          }`}
+                        >
+                          <StatusIcon
+                            status={lesson.status}
+                            className="mt-0.5 h-4 w-4"
+                          />
+                          <span className="line-clamp-2">
+                            {li + 1}. {lesson.title}
+                          </span>
+                        </Link>
+                        <LessonMenu
+                          lesson={lesson}
+                          courseId={course._id}
+                          className="mr-1 mt-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100"
                         />
-                        <span className="line-clamp-2">
-                          {li + 1}. {lesson.title}
-                        </span>
-                      </Link>
+                      </div>
                     </li>
                   );
                 })}

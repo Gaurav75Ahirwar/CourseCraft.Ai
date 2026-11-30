@@ -2,22 +2,40 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../utils/api";
 import { countProgress, findResume } from "../utils/progress";
+import { useCourseSync } from "../hooks/useCourseSync";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import StatusIcon from "../components/StatusIcon";
 import ProgressBar from "../components/ProgressBar";
+import LessonMenu from "../components/LessonMenu";
+import ModuleMenu from "../components/ModuleMenu";
+
+const REVEAL =
+  "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100";
 
 export default function Course() {
   const { courseId } = useParams();
+  const { version } = useCourseSync();
   const [course, setCourse] = useState(null);
   const [error, setError] = useState("");
 
+  // Reloads when the course changes or when something is renamed, deleted or marked read
   useEffect(() => {
+    let cancelled = false;
+
     api
       .getCourse(courseId)
-      .then(setCourse)
-      .catch((err) => setError(err.message));
-  }, [courseId]);
+      .then((data) => {
+        if (!cancelled) setCourse(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId, version]);
 
   if (error) return <ErrorMessage message={error} />;
   if (!course) return <LoadingSpinner text="Loading course..." />;
@@ -72,17 +90,27 @@ export default function Course() {
             key={mod._id}
             className="rounded-2xl border border-line bg-surface p-5 shadow-sm"
           >
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Module {mi + 1}
-            </p>
-            <h3 className="mt-1 text-lg font-bold leading-snug">{mod.title}</h3>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Module {mi + 1}
+                </p>
+                <h3 className="mt-1 text-lg font-bold leading-snug">
+                  {mod.title}
+                </h3>
+              </div>
+              <ModuleMenu mod={mod} courseId={courseId} />
+            </div>
 
             <ul className="mt-3 space-y-0.5">
               {mod.lessons.map((lesson, li) => (
-                <li key={lesson._id}>
+                <li
+                  key={lesson._id}
+                  className="group flex items-center rounded-xl transition-colors hover:bg-page"
+                >
                   <Link
                     to={`/courses/${courseId}/module/${mi}/lesson/${li}`}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-page"
+                    className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-sm"
                   >
                     <StatusIcon status={lesson.status} />
                     <span>
@@ -90,6 +118,11 @@ export default function Course() {
                       {lesson.title}
                     </span>
                   </Link>
+                  <LessonMenu
+                    lesson={lesson}
+                    courseId={courseId}
+                    className={`mr-2 ${REVEAL}`}
+                  />
                 </li>
               ))}
             </ul>
