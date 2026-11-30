@@ -6,8 +6,12 @@ const EXAMPLES = [
   "Python for beginners",
 ];
 
-export default function PromptForm({ onSubmit }) {
-  const [text, setText] = useState("");
+export default function PromptForm({
+  onSubmit,
+  initialText = "",
+  submitLabel = "Generate course",
+}) {
+  const [text, setText] = useState(initialText);
   const canSubmit = text.trim().length > 0;
 
   const submit = () => {
@@ -47,7 +51,7 @@ export default function PromptForm({ onSubmit }) {
             disabled={!canSubmit}
             className="ml-auto rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Generate course
+            {submitLabel}
           </button>
         </div>
       </div>

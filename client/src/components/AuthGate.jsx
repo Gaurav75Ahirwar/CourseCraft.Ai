@@ -2,7 +2,6 @@ import { useLayoutEffect } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { setTokenGetter } from "../utils/api";
 import LoadingSpinner from "./LoadingSpinner";
-import Welcome from "../pages/Welcome";
 
 function Centered({ children }) {
   return (
@@ -13,13 +12,8 @@ function Centered({ children }) {
 }
 
 export default function AuthGate({ children }) {
-  const {
-    isLoading,
-    isAuthenticated,
-    error,
-    getAccessTokenSilently,
-    loginWithRedirect,
-  } = useAuth0();
+  const { isLoading, error, getAccessTokenSilently, loginWithRedirect } =
+    useAuth0();
 
   // Layout effects run before any child effect, so API calls always find the token getter
   useLayoutEffect(() => {
@@ -51,8 +45,6 @@ export default function AuthGate({ children }) {
       </Centered>
     );
   }
-
-  if (!isAuthenticated) return <Welcome />;
 
   return children;
 }
