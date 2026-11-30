@@ -6,8 +6,13 @@ const EXAMPLES = [
   "Python for beginners",
 ];
 
-export default function PromptForm({ onSubmit }) {
-  const [text, setText] = useState("");
+export default function PromptForm({
+  onSubmit,
+  initialText = "",
+  submitLabel = "Generate course",
+  compact = false,
+}) {
+  const [text, setText] = useState(initialText);
   const canSubmit = text.trim().length > 0;
 
   const submit = () => {
@@ -33,10 +38,12 @@ export default function PromptForm({ onSubmit }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
-          rows={3}
+          rows={compact ? 2 : 3}
           aria-label="What do you want to learn?"
           placeholder="e.g. I want to learn Node.js and build a REST API. I know JavaScript basics."
-          className="max-h-60 min-h-24 w-full resize-none bg-transparent p-2 text-base text-fg placeholder:text-muted/70 focus:outline-none"
+          className={`max-h-60 w-full resize-none bg-transparent p-2 text-base text-fg placeholder:text-muted/70 focus:outline-none ${
+            compact ? "min-h-16" : "min-h-24"
+          }`}
         />
         <div className="flex items-center justify-between gap-3 pt-2">
           <span className="hidden pl-2 text-xs text-muted sm:block">
@@ -47,12 +54,14 @@ export default function PromptForm({ onSubmit }) {
             disabled={!canSubmit}
             className="ml-auto rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Generate course
+            {submitLabel}
           </button>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div
+        className={`mt-4 flex flex-wrap gap-2 ${compact ? "justify-center" : ""}`}
+      >
         {EXAMPLES.map((example) => (
           <button
             key={example}

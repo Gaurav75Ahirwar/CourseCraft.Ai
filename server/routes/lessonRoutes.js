@@ -1,23 +1,20 @@
 const express = require("express");
 const router = express.Router();
 
-const { createLesson, getAllLessons, getLessonById, updateLesson, deleteLesson } = require("../controllers/lessonController");
+const {
+    createLesson,
+    getLessonById,
+    updateLesson,
+    deleteLesson,
+} = require("../controllers/lessonController");
+const { requireAuth } = require("../middlewares/auth");
+const { ownsLesson, ownsModuleInBody } = require("../middlewares/ownership");
 
-const Lesson = require("../models/Lesson");
+router.use(requireAuth);
 
-// Create a Lesson
-router.post("/", createLesson);
-
-// Get all Lessons
-router.get("/", getAllLessons);
-
-// Get one Lesson by ID
-router.get("/:id", getLessonById);
-
-// Update a Lesson
-router.patch("/:id", updateLesson);
-
-// Delete a Lesson
-router.delete("/:id", deleteLesson);
+router.post("/", ownsModuleInBody, createLesson);
+router.get("/:id", ownsLesson, getLessonById);
+router.patch("/:id", ownsLesson, updateLesson);
+router.delete("/:id", ownsLesson, deleteLesson);
 
 module.exports = router;

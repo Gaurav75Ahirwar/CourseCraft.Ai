@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useMatch } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
 import { api } from "../utils/api";
 import { countProgress } from "../utils/progress";
+import { getLastCourseId, setLastCourseId } from "../utils/lastCourse";
 import { useTheme } from "../hooks/useTheme";
 import { useCourseSync } from "../hooks/useCourseSync";
-import LessonMenu from "./LessonMenu";
 import Icon from "./Icon";
 import StatusIcon from "./StatusIcon";
 import ProgressBar from "./ProgressBar";
-import { getLastCourseId, setLastCourseId } from "../utils/lastCourse";
+import LessonMenu from "./LessonMenu";
 
 const linkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
@@ -108,6 +109,7 @@ function CourseNav({ course, activeM, activeL, onNavigate }) {
 export default function SidebarNavigation({ onNavigate }) {
   const { theme, toggleTheme } = useTheme();
   const { version } = useCourseSync();
+  const { isAuthenticated, loginWithRedirect } = useAuth0();
 
   const routeCourseId = useMatch("/courses/:courseId/*")?.params.courseId;
   const lessonMatch = useMatch(
@@ -116,13 +118,13 @@ export default function SidebarNavigation({ onNavigate }) {
   const activeM = lessonMatch ? Number(lessonMatch.params.moduleIndex) : null;
   const activeL = lessonMatch ? Number(lessonMatch.params.lessonIndex) : null;
 
-  // Outside a course page, keep showing the course opened last
-  const courseId = routeCourseId || getLastCourseId();
+  // Outside a course page, keep showing the course opened last (logged-in users only)
+  const courseId = isAuthenticated ? routeCourseId || getLastCourseId() : null;
   const [course, setCourse] = useState(null);
 
   useEffect(() => {
-    if (routeCourseId) setLastCourseId(routeCourseId);
-  }, [routeCourseId]);
+    if (isAuthenticated && routeCourseId) setLastCourseId(routeCourseId);
+  }, [isAuthenticated, routeCourseId]);
 
   // Reloads when the course changes or when `version` is bumped (e.g. a lesson was marked read)
   useEffect(() => {
@@ -145,6 +147,21 @@ export default function SidebarNavigation({ onNavigate }) {
 
   const shown = course && course._id === courseId ? course : null;
 
+  const themeToggle = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={
+        theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+      }
+      className="rounded-lg p-2 text-muted hover:bg-page hover:text-fg"
+    >
+      <Icon name={theme === "dark" ? "sun" : "moon"} />
+    </button>
+  );
+
+  const returnTo = window.location.pathname;
+
   return (
     <div className="flex h-full flex-col">
       <div className="px-4 pb-3 pt-5">
@@ -157,9 +174,11 @@ export default function SidebarNavigation({ onNavigate }) {
         <NavLink to="/" end onClick={onNavigate} className={linkClass}>
           <Icon name="home" /> Dashboard
         </NavLink>
-        <NavLink to="/courses" end onClick={onNavigate} className={linkClass}>
-          <Icon name="book" /> Courses
-        </NavLink>
+        {isAuthenticated && (
+          <NavLink to="/courses" end onClick={onNavigate} className={linkClass}>
+            <Icon name="book" /> Courses
+          </NavLink>
+        )}
       </nav>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
@@ -174,26 +193,42 @@ export default function SidebarNavigation({ onNavigate }) {
         )}
       </div>
 
-      <div className="flex items-center gap-1 border-t border-line p-2">
-        <NavLink
-          to="/user"
-          end
-          onClick={onNavigate}
-          className={(state) => `${linkClass(state)} flex-1`}
-        >
-          <Icon name="user" /> Profile
-        </NavLink>
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={
-            theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-          }
-          className="rounded-lg p-2 text-muted hover:bg-page hover:text-fg"
-        >
-          <Icon name={theme === "dark" ? "sun" : "moon"} />
-        </button>
-      </div>
+      {isAuthenticated ? (
+        <div className="flex items-center gap-1 border-t border-line p-2">
+          <NavLink
+            to="/user"
+            end
+            onClick={onNavigate}
+            className={(state) => `${linkClass(state)} flex-1`}
+          >
+            <Icon name="user" /> Profile
+          </NavLink>
+          {themeToggle}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 border-t border-line p-3">
+          <button
+            type="button"
+            onClick={() => loginWithRedirect({ appState: { returnTo } })}
+            className="flex-1 rounded-xl bg-accent px-3 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98]"
+          >
+            Log in
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              loginWithRedirect({
+                appState: { returnTo },
+                authorizationParams: { screen_hint: "signup" },
+              })
+            }
+            className="flex-1 rounded-xl border border-line px-3 py-2 text-sm font-semibold transition hover:border-fg/40"
+          >
+            Sign up
+          </button>
+          {themeToggle}
+        </div>
+      )}
     </div>
   );
 }
