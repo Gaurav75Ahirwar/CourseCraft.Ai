@@ -7,8 +7,9 @@ import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import StatusIcon from "../components/StatusIcon";
 import ProgressBar from "../components/ProgressBar";
-import LessonMenu from "../components/LessonMenu";
+import CourseMenu from "../components/CourseMenu";
 import ModuleMenu from "../components/ModuleMenu";
+import LessonMenu from "../components/LessonMenu";
 
 const REVEAL =
   "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100";
@@ -48,7 +49,10 @@ export default function Course() {
   return (
     <div className="mx-auto max-w-3xl">
       <header>
-        <h2 className="text-3xl font-bold tracking-tight">{course.title}</h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-3xl font-bold tracking-tight">{course.title}</h2>
+          <CourseMenu course={course} className="mt-1.5" />
+        </div>
         <p className="mt-3 leading-relaxed text-muted">{course.description}</p>
 
         {course.tags?.length > 0 && (
