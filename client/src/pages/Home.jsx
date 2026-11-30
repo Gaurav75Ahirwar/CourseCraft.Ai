@@ -6,6 +6,7 @@ import QuestionCard from "../components/QuestionCard";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import CourseList from "../components/CourseList";
+import ContinueCard from "../components/ContinueCard";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -79,7 +80,12 @@ export default function Home() {
         </div>
       </section>
 
-      {!loading && <CourseList limit={3} />}
+      {!loading && (
+        <>
+          <ContinueCard />
+          <CourseList limit={3} title="Recent courses" />
+        </>
+      )}
     </div>
   );
 }

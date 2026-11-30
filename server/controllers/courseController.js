@@ -29,14 +29,44 @@ const createCourse = async (req, res) => {
     }
 };
 
-// Get all Courses
+// Get all Courses (with lesson counts for progress bars)
 const getAllCourses = async (req, res) => {
     try {
         const courses = await Course.find()
             .select("title description tags createdAt")
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .lean();
 
-        res.status(200).json(courses);
+        const counts = await Lesson.aggregate([
+            {
+                $lookup: {
+                    from: "modules",
+                    localField: "module",
+                    foreignField: "_id",
+                    as: "mod"
+                }
+            },
+            { $unwind: "$mod" },
+            {
+                $group: {
+                    _id: "$mod.course",
+                    total: { $sum: 1 },
+                    done: {
+                        $sum: { $cond: [{ $eq: ["$status", "done"] }, 1, 0] }
+                    }
+                }
+            }
+        ]);
+
+        const byCourse = new Map(counts.map((c) => [String(c._id), c]));
+
+        res.status(200).json(
+            courses.map((c) => ({
+                ...c,
+                lessonCount: byCourse.get(String(c._id))?.total ?? 0,
+                doneCount: byCourse.get(String(c._id))?.done ?? 0
+            }))
+        );
     } catch (err) {
         res.status(500).json({
             message: "Failed to fetch courses"
