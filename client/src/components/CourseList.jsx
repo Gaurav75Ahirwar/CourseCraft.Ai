@@ -37,9 +37,7 @@ export default function CourseList({ limit, title, query = "" }) {
 
   if (courses.length === 0) {
     return (
-      <p className="text-muted">
-        No courses yet. Create your first one from the dashboard.
-      </p>
+      <p className="text-muted">No courses yet. Create your first one below.</p>
     );
   }
 
@@ -57,28 +55,18 @@ export default function CourseList({ limit, title, query = "" }) {
 
   return (
     <section>
-      {(title || hasMore) && (
-        <div className="mb-4 flex items-end justify-between gap-4">
-          {title ? <h3 className="text-xl font-bold">{title}</h3> : <span />}
-          {hasMore && (
-            <Link
-              to="/courses"
-              className="text-sm font-medium text-muted hover:text-fg hover:underline"
-            >
-              View all courses
-            </Link>
-          )}
-        </div>
-      )}
+      {title && <h3 className="mb-4 text-center text-xl font-bold">{title}</h3>}
 
       {visible.length === 0 ? (
         <p className="text-muted">No courses match "{query}".</p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div
+          className={`grid gap-4 sm:grid-cols-2 ${limit ? "" : "xl:grid-cols-3"}`}
+        >
           {visible.map((c) => (
             <div
               key={c._id}
-              className="group relative flex h-full flex-col rounded-2xl border border-line bg-surface shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-fg/30 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group relative flex h-full flex-col rounded-2xl border border-line bg-surface text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-fg/30 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <Link
                 to={`/courses/${c._id}`}
@@ -121,6 +109,17 @@ export default function CourseList({ limit, title, query = "" }) {
               />
             </div>
           ))}
+        </div>
+      )}
+
+      {hasMore && (
+        <div className="mt-5 text-center">
+          <Link
+            to="/courses"
+            className="text-sm font-medium text-muted hover:text-fg hover:underline"
+          >
+            View all courses
+          </Link>
         </div>
       )}
     </section>

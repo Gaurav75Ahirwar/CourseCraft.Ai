@@ -40,25 +40,25 @@ export default function ContinueCard() {
 
   return (
     <section>
-      <h3 className="mb-4 text-xl font-bold">Continue learning</h3>
-      <div className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <h3 className="mb-4 text-center text-xl font-bold">Continue learning</h3>
+      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 text-left shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-muted">{course.title}</p>
-          <p className="mt-1 text-base font-semibold leading-snug">
-            {finished
-              ? "You've finished this course"
-              : `Next up: ${lesson.title}`}
+          <p className="truncate text-xs text-muted">{course.title}</p>
+          <p className="mt-1 line-clamp-1 text-base font-semibold">
+            {finished ? "You've finished this course" : lesson.title}
           </p>
           {!finished && (
             <p className="mt-0.5 text-xs text-muted">
               Module {mi + 1} · Lesson {li + 1}
             </p>
           )}
-          <div className="mt-4 max-w-sm">
-            <ProgressBar done={done} total={total} />
-            <p className="mt-1.5 text-xs text-muted">
-              {done} of {total} lessons read
-            </p>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex-1">
+              <ProgressBar done={done} total={total} />
+            </div>
+            <span className="shrink-0 text-xs text-muted">
+              {done} / {total} read
+            </span>
           </div>
         </div>
 

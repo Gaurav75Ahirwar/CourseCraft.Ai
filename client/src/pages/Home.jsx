@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { api } from "../utils/api";
@@ -26,8 +26,9 @@ function readPending() {
 }
 
 export default function Home() {
-  const { isAuthenticated, loginWithRedirect } = useAuth0();
+  const { user, isAuthenticated, loginWithRedirect } = useAuth0();
   const navigate = useNavigate();
+  const promptRef = useRef(null);
   const [planningState, setPlanningState] = useState(null);
   const [question, setQuestion] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -92,9 +93,7 @@ export default function Home() {
   };
 
   const promptArea = (
-    <div
-      className={isAuthenticated ? "mt-6" : "mt-8 w-full max-w-xl text-left"}
-    >
+    <div className="mx-auto mt-6 w-full max-w-xl text-left">
       {loading ? (
         <LoadingSpinner text={loadingText} />
       ) : question ? (
@@ -109,7 +108,7 @@ export default function Home() {
           onSubmit={handlePrompt}
           initialText={savedPrompt}
           submitLabel={isAuthenticated ? undefined : "Log in to generate"}
-          compact={!isAuthenticated}
+          compact
         />
       )}
       <ErrorMessage message={error} />
@@ -146,26 +145,47 @@ export default function Home() {
     );
   }
 
-  // Logged in: the dashboard starts at the top
+  // Logged in: one centered column, same width and card style for every section
+  const rawName = user?.given_name || user?.name || "";
+  const firstName =
+    rawName && !rawName.includes("@") ? rawName.split(" ")[0] : "";
+
+  const scrollToPrompt = () =>
+    promptRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+
   return (
-    <div className="mx-auto max-w-5xl space-y-12">
-      <section className="max-w-3xl">
+    <div className="mx-auto max-w-3xl space-y-12 text-center">
+      <header>
         <h2 className="text-3xl font-bold tracking-tight">
-          What do you want to learn?
+          {firstName ? `Hello, ${firstName}` : "Hello"}
         </h2>
         <p className="mt-2 text-muted">
-          Describe a topic. Add your level, goals or prior knowledge if you
-          like, and we will build the course around you.
+          Pick up where you left off, or start something new.
         </p>
-        {promptArea}
-      </section>
+        <button
+          type="button"
+          onClick={scrollToPrompt}
+          className="mt-4 rounded-xl border border-line px-4 py-2 text-sm font-semibold transition hover:border-fg/40"
+        >
+          + New course
+        </button>
+      </header>
 
       {!loading && (
         <>
           <ContinueCard />
-          <CourseList limit={3} title="Recent courses" />
+          <CourseList limit={4} title="Recent courses" />
         </>
       )}
+
+      <section ref={promptRef}>
+        <h3 className="text-xl font-bold">Start a new course</h3>
+        <p className="mt-1 text-sm text-muted">
+          Describe a topic. Add your level, goals or prior knowledge if you
+          like.
+        </p>
+        {promptArea}
+      </section>
     </div>
   );
 }
