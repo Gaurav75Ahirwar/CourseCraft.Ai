@@ -10,6 +10,7 @@ export default function PromptForm({
   onSubmit,
   initialText = "",
   submitLabel = "Generate course",
+  hint = "Enter to generate · Shift+Enter for a new line",
   compact = false,
 }) {
   const [text, setText] = useState(initialText);
@@ -25,7 +26,7 @@ export default function PromptForm({
   };
 
   const handleKeyDown = (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       submit();
     }
@@ -47,7 +48,7 @@ export default function PromptForm({
         />
         <div className="flex items-center justify-between gap-3 pt-2">
           <span className="hidden pl-2 text-xs text-muted sm:block">
-            Ctrl + Enter to generate
+            {hint}
           </span>
           <button
             type="submit"
