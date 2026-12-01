@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { api } from "../utils/api";
 import PromptForm from "../components/PromptForm";
+import PromptBar from "../components/PromptBar";
 import QuestionCard from "../components/QuestionCard";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
-import CourseList from "../components/CourseList";
 import ContinueCard from "../components/ContinueCard";
+import CourseCarousel from "../components/CourseCarousel";
 
 const PENDING_KEY = "pendingPrompt";
 
@@ -28,7 +29,6 @@ function readPending() {
 export default function Home() {
   const { user, isAuthenticated, loginWithRedirect } = useAuth0();
   const navigate = useNavigate();
-  const promptRef = useRef(null);
   const [planningState, setPlanningState] = useState(null);
   const [question, setQuestion] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -92,37 +92,14 @@ export default function Home() {
     setError("");
   };
 
-  const promptArea = (
-    <div className="mx-auto mt-6 w-full max-w-xl text-left">
-      {loading ? (
-        <LoadingSpinner text={loadingText} />
-      ) : question ? (
-        <QuestionCard
-          key={question.field}
-          question={question}
-          onAnswer={handleAnswer}
-          onReset={reset}
-        />
-      ) : (
-        <PromptForm
-          onSubmit={handlePrompt}
-          initialText={savedPrompt}
-          submitLabel={isAuthenticated ? undefined : "Log in to generate"}
-          compact
-        />
-      )}
-      <ErrorMessage message={error} />
-    </div>
-  );
-
   // Logged out: a centered landing view
   if (!isAuthenticated) {
     return (
       <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-2xl flex-col items-center justify-center text-center">
-        <h2 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
+        <h2 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-5xl">
           Learn anything with just a text
         </h2>
-        <p className="mt-3 max-w-md text-muted">
+        <p className="mt-3 max-w-md text-balance text-muted">
           Describe a topic and get a structured course built around you.
         </p>
 
@@ -135,7 +112,14 @@ export default function Home() {
           ))}
         </ul>
 
-        {promptArea}
+        <div className="mx-auto mt-6 w-full max-w-xl text-left">
+          <PromptForm
+            onSubmit={handlePrompt}
+            initialText={savedPrompt}
+            submitLabel="Log in to generate"
+            compact
+          />
+        </div>
 
         <p className="mt-4 text-xs text-muted">
           Log in or create a free account to generate your course. What you
@@ -145,47 +129,42 @@ export default function Home() {
     );
   }
 
-  // Logged in: one centered column, same width and card style for every section
+  // Logged in: one centered column, with the prompt bar docked at the bottom
   const rawName = user?.given_name || user?.name || "";
   const firstName =
     rawName && !rawName.includes("@") ? rawName.split(" ")[0] : "";
 
-  const scrollToPrompt = () =>
-    promptRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-
   return (
-    <div className="mx-auto max-w-3xl space-y-12 text-center">
+    <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-4xl flex-col gap-12 text-center">
       <header>
-        <h2 className="text-3xl font-bold tracking-tight">
-          {firstName ? `Hello, ${firstName}` : "Hello"}
+        <h2 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-5xl">
+          {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </h2>
-        <p className="mt-2 text-muted">
-          Pick up where you left off, or start something new.
+        <p className="mx-auto mt-3 max-w-md text-balance text-muted">
+          Pick up where you left off, or describe something new to learn.
         </p>
-        <button
-          type="button"
-          onClick={scrollToPrompt}
-          className="mt-4 rounded-xl border border-line px-4 py-2 text-sm font-semibold transition hover:border-fg/40"
-        >
-          + New course
-        </button>
       </header>
 
-      {!loading && (
-        <>
-          <ContinueCard />
-          <CourseList limit={4} title="Recent courses" />
-        </>
-      )}
+      <ContinueCard />
+      <CourseCarousel />
 
-      <section ref={promptRef}>
-        <h3 className="text-xl font-bold">Start a new course</h3>
-        <p className="mt-1 text-sm text-muted">
-          Describe a topic. Add your level, goals or prior knowledge if you
-          like.
-        </p>
-        {promptArea}
-      </section>
+      <div className="sticky bottom-4 z-20 mx-auto mt-auto w-full max-w-2xl text-left">
+        <ErrorMessage message={error} />
+        <div className="mt-3">
+          {loading ? (
+            <LoadingSpinner text={loadingText} />
+          ) : question ? (
+            <QuestionCard
+              key={question.field}
+              question={question}
+              onAnswer={handleAnswer}
+              onReset={reset}
+            />
+          ) : (
+            <PromptBar onSubmit={handlePrompt} initialText={savedPrompt} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
