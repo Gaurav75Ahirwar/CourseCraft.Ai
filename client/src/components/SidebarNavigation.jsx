@@ -6,6 +6,8 @@ import { countProgress } from "../utils/progress";
 import { getLastCourseId, setLastCourseId } from "../utils/lastCourse";
 import { useTheme } from "../hooks/useTheme";
 import { useCourseSync } from "../hooks/useCourseSync";
+import { useDisplayName } from "../hooks/useDisplayName";
+import Avatar from "./Avatar";
 import Icon from "./Icon";
 import StatusIcon from "./StatusIcon";
 import ProgressBar from "./ProgressBar";
@@ -109,7 +111,8 @@ function CourseNav({ course, activeM, activeL, onNavigate }) {
 export default function SidebarNavigation({ onNavigate }) {
   const { theme, toggleTheme } = useTheme();
   const { version } = useCourseSync();
-  const { isAuthenticated, loginWithRedirect } = useAuth0();
+  const { isAuthenticated, loginWithRedirect, logout } = useAuth0();
+  const displayName = useDisplayName();
 
   const routeCourseId = useMatch("/courses/:courseId/*")?.params.courseId;
   const lessonMatch = useMatch(
@@ -194,15 +197,33 @@ export default function SidebarNavigation({ onNavigate }) {
       </div>
 
       {isAuthenticated ? (
-        <div className="flex items-center gap-1 border-t border-line p-2">
+        <div className="group/user flex items-center gap-1 border-t border-line p-2">
           <NavLink
             to="/user"
             end
             onClick={onNavigate}
-            className={(state) => `${linkClass(state)} flex-1`}
+            className={({ isActive }) =>
+              `flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors ${
+                isActive ? "bg-accent/25" : "hover:bg-page"
+              }`
+            }
           >
-            <Icon name="user" /> Profile
+            <Avatar name={displayName || "?"} />
+            <span className="truncate text-sm font-semibold">
+              {displayName || "Profile"}
+            </span>
           </NavLink>
+          <button
+            type="button"
+            onClick={() =>
+              logout({ logoutParams: { returnTo: window.location.origin } })
+            }
+            aria-label="Log out"
+            title="Log out"
+            className="rounded-lg p-2 text-muted opacity-0 transition hover:bg-page hover:text-fg focus-visible:opacity-100 group-hover/user:opacity-100 group-focus-within/user:opacity-100 [@media(hover:none)]:opacity-100"
+          >
+            <Icon name="logout" />
+          </button>
           {themeToggle}
         </div>
       ) : (

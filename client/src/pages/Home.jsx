@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useDisplayName } from "../hooks/useDisplayName";
 import { api } from "../utils/api";
 import PromptForm from "../components/PromptForm";
 import PromptBar from "../components/PromptBar";
@@ -27,7 +28,8 @@ function readPending() {
 }
 
 export default function Home() {
-  const { user, isAuthenticated, loginWithRedirect } = useAuth0();
+  const { isAuthenticated, loginWithRedirect } = useAuth0();
+  const name = useDisplayName();
   const navigate = useNavigate();
   const [planningState, setPlanningState] = useState(null);
   const [question, setQuestion] = useState(null);
@@ -131,15 +133,17 @@ export default function Home() {
   }
 
   // Logged in: one centered column, with the prompt bar docked at the bottom
-  const rawName = user?.given_name || user?.name || "";
-  const firstName =
-    rawName && !rawName.includes("@") ? rawName.split(" ")[0] : "";
-
   return (
     <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-4xl flex-col gap-12 text-left">
       <header>
         <h2 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-5xl">
-          {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+          {name ? (
+            <>
+              Welcome back, {name} <span aria-hidden="true">👋</span>
+            </>
+          ) : (
+            "Welcome back"
+          )}
         </h2>
         <p className="mt-3 max-w-md text-balance text-muted">
           Pick up where you left off, or describe something new to learn.
