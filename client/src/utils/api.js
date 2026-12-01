@@ -49,4 +49,8 @@ export const api = {
 
     updateLesson: (id, data) => patch(`/api/lessons/${id}`, data),
     deleteLesson: (id) => request(`/api/lessons/${id}`, { method: "DELETE" }),
+
+    getMe: () => request("/api/me"),
+    setUsername: (username) =>
+        request("/api/me", { method: "PUT", body: JSON.stringify({ username }) }),
 };

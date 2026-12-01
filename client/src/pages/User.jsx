@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { api } from "../utils/api";
+import { useProfile } from "../hooks/useProfile";
+import Avatar from "../components/Avatar";
+import UsernameDialog from "../components/UsernameDialog";
 
 export default function User() {
   const { user, logout } = useAuth0();
+  const { profile, saveUsername } = useProfile();
   const [stats, setStats] = useState(null);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,31 +31,28 @@ export default function User() {
     };
   }, []);
 
-  const name = user?.name || user?.email || "Learner";
+  const username = profile?.username || "";
+  const email = profile?.email || user?.email || "";
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <h2 className="text-3xl font-bold tracking-tight">Profile</h2>
 
-      <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm">
-        {user?.picture ? (
-          <img
-            src={user.picture}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="h-16 w-16 rounded-full"
-          />
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-xl font-bold text-accent-fg">
-            {name[0].toUpperCase()}
-          </div>
-        )}
-        <div className="min-w-0">
-          <p className="truncate text-lg font-bold">{name}</p>
-          {user?.email && (
-            <p className="truncate text-sm text-muted">{user.email}</p>
-          )}
+      <div className="flex items-center gap-5 rounded-2xl border border-line bg-surface p-5 shadow-sm">
+        <Avatar name={username || email} className="h-16 w-16 text-2xl" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg font-bold">
+            {username || "No username yet"}
+          </p>
+          {email && <p className="truncate text-sm text-muted">{email}</p>}
         </div>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="shrink-0 rounded-xl border border-line px-4 py-2 text-sm font-medium transition hover:border-fg/40"
+        >
+          Change username
+        </button>
       </div>
 
       {stats && (
@@ -80,6 +82,14 @@ export default function User() {
       >
         Log out
       </button>
+
+      {editing && (
+        <UsernameDialog
+          initialValue={username}
+          onSave={saveUsername}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </div>
   );
 }
