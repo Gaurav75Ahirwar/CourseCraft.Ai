@@ -17,6 +17,7 @@ const courseRoutes = require("./routes/courseRoutes");
 const moduleRoutes = require("./routes/moduleRoutes");
 const lessonRoutes = require("./routes/lessonRoutes");
 const generationRoutes = require("./routes/generationRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 const errorHandler = require("./middlewares/errorHandler");
 
@@ -28,6 +29,7 @@ app.use("/api/courses", courseRoutes);
 app.use("/api/modules", moduleRoutes);
 app.use("/api/lessons", lessonRoutes);
 app.use("/api/generate", generationRoutes);
+app.use("/api/me", userRoutes);
 app.use(errorHandler);
 
 app.get("/", (req, res) => {
