@@ -40,6 +40,14 @@ const paths = {
   ),
   chevronDown: <polyline points="6 9 12 15 18 9" />,
   chevronRight: <polyline points="9 18 15 12 9 6" />,
+  chevronLeft: <polyline points="15 18 9 12 15 6" />,
+  arrowUp: (
+    <>
+      <line x1="12" y1="19" x2="12" y2="5" />
+      <polyline points="5 12 12 5 19 12" />
+    </>
+  ),
+  check: <polyline points="20 6 9 17 4 12" />,
   more: (
     <>
       <circle cx="12" cy="5" r="1.5" fill="currentColor" />
