@@ -53,4 +53,6 @@ export const api = {
     getMe: () => request("/api/me"),
     setUsername: (username) =>
         request("/api/me", { method: "PUT", body: JSON.stringify({ username }) }),
+
+    getVideo: (query) => request(`/api/youtube?query=${encodeURIComponent(query)}`),
 };
