@@ -5,7 +5,7 @@ import { countProgress, findResume } from "../utils/progress";
 import { getLastCourseId, setLastCourseId } from "../utils/lastCourse";
 import { useCourseSync } from "../hooks/useCourseSync";
 import ProgressBar from "./ProgressBar";
-import Icon from "./Icon";
+import Dropdown from "./Dropdown";
 
 export default function ContinueCard() {
   const { version } = useCourseSync();
@@ -75,28 +75,19 @@ export default function ContinueCard() {
           Continue learning
         </p>
 
-        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0 flex-1">
-            <div className="relative">
-              <select
-                value={activeId}
-                onChange={(e) => pick(e.target.value)}
-                aria-label="Choose a course to continue"
-                className="w-full appearance-none truncate rounded-xl border border-line bg-page py-2 pl-3 pr-9 text-sm font-semibold text-fg focus:border-fg/40 focus:outline-none"
-              >
-                {courses.map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-              <Icon
-                name="chevronDown"
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              />
-            </div>
+        <div className="mt-2">
+          <Dropdown
+            value={activeId}
+            options={courses.map((c) => ({ value: c._id, label: c.title }))}
+            onChange={pick}
+            label="Choose a course to continue"
+            className="text-lg font-bold"
+          />
+        </div>
 
-            <p className="mt-3 line-clamp-1 text-base font-semibold">
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-1 text-base font-semibold">
               {finished ? "You've finished this course" : lesson.title}
             </p>
             {!finished && (

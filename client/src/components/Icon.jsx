@@ -47,6 +47,7 @@ const paths = {
       <polyline points="5 12 12 5 19 12" />
     </>
   ),
+  check: <polyline points="20 6 9 17 4 12" />,
   more: (
     <>
       <circle cx="12" cy="5" r="1.5" fill="currentColor" />
