@@ -118,6 +118,7 @@ export default function Home() {
             initialText={savedPrompt}
             submitLabel="Log in to generate"
             compact
+            hint="Enter to log in and generate"
           />
         </div>
 
@@ -135,12 +136,12 @@ export default function Home() {
     rawName && !rawName.includes("@") ? rawName.split(" ")[0] : "";
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-4xl flex-col gap-12 text-center">
+    <div className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-4xl flex-col gap-12 text-left">
       <header>
         <h2 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-5xl">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </h2>
-        <p className="mx-auto mt-3 max-w-md text-balance text-muted">
+        <p className="mt-3 max-w-md text-balance text-muted">
           Pick up where you left off, or describe something new to learn.
         </p>
       </header>
