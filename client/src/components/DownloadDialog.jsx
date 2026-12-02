@@ -150,11 +150,11 @@ export default function DownloadDialog({
             </span>
           </p>
 
-          <div className="mt-5 flex flex-col gap-2">
+          <div className="mx-auto mt-5 flex w-fit max-w-full flex-col gap-2">
             <button
               type="button"
               onClick={() => run(course, true)}
-              className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-fg transition hover:brightness-95"
+              className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98]"
             >
               Generate the other {missingCount} first
             </button>
@@ -162,7 +162,7 @@ export default function DownloadDialog({
               type="button"
               disabled={readyCount === 0}
               onClick={() => run(course, false)}
-              className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium transition hover:border-fg/40 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-xl border border-line px-5 py-2.5 text-sm font-medium transition hover:border-fg/40 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Download the {readyCount} ready{" "}
               {readyCount === 1 ? "lesson" : "lessons"}
@@ -175,13 +175,15 @@ export default function DownloadDialog({
             kept.
           </p>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-4 text-xs text-muted hover:text-fg hover:underline"
-          >
-            Cancel
-          </button>
+          <div className="mt-5 flex justify-start">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-line px-4 py-2 text-sm font-medium transition hover:border-fg/40"
+            >
+              Cancel
+            </button>
+          </div>
         </>
       )}
 
