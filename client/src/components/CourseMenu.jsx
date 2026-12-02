@@ -6,6 +6,7 @@ import { useCourseSync } from "../hooks/useCourseSync";
 import ActionMenu from "./ActionMenu";
 import RenameDialog from "./RenameDialog";
 import ConfirmDialog from "./ConfirmDialog";
+import DownloadDialog from "./DownloadDialog";
 
 export default function CourseMenu({ course, className = "" }) {
   const [dialog, setDialog] = useState(null); // "rename" | "delete" | null
@@ -15,6 +16,7 @@ export default function CourseMenu({ course, className = "" }) {
 
   const items = [
     { label: "Rename course", onClick: () => setDialog("rename") },
+    { label: "Download as ZIP", onClick: () => setDialog("download") },
     {
       label: "Delete course",
       danger: true,
@@ -54,6 +56,10 @@ export default function CourseMenu({ course, className = "" }) {
           }}
           onClose={() => setDialog(null)}
         />
+      )}
+
+      {dialog === "download" && (
+        <DownloadDialog courseId={course._id} onClose={() => setDialog(null)} />
       )}
     </>
   );

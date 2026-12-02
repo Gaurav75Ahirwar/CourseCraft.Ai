@@ -5,8 +5,14 @@ import { useCourseSync } from "../hooks/useCourseSync";
 import ActionMenu from "./ActionMenu";
 import RenameDialog from "./RenameDialog";
 import ConfirmDialog from "./ConfirmDialog";
+import DownloadDialog from "./DownloadDialog";
 
-export default function ModuleMenu({ mod, courseId, className = "" }) {
+export default function ModuleMenu({
+  mod,
+  courseId,
+  moduleIndex,
+  className = "",
+}) {
   const [dialog, setDialog] = useState(null); // "rename" | "delete" | null
   const { bump } = useCourseSync();
   const navigate = useNavigate();
@@ -16,6 +22,7 @@ export default function ModuleMenu({ mod, courseId, className = "" }) {
 
   const items = [
     { label: "Rename module", onClick: () => setDialog("rename") },
+    { label: "Download as ZIP", onClick: () => setDialog("download") },
     {
       label: "Delete module",
       danger: true,
@@ -52,6 +59,14 @@ export default function ModuleMenu({ mod, courseId, className = "" }) {
             bump();
             if (onLessonPage) navigate(`/courses/${courseId}`);
           }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+
+      {dialog === "download" && (
+        <DownloadDialog
+          courseId={courseId}
+          moduleIndex={moduleIndex}
           onClose={() => setDialog(null)}
         />
       )}

@@ -103,7 +103,7 @@ export default function Course() {
                   {mod.title}
                 </h3>
               </div>
-              <ModuleMenu mod={mod} courseId={courseId} />
+              <ModuleMenu mod={mod} courseId={courseId} moduleIndex={mi} />
             </div>
 
             <ul className="mt-3 space-y-0.5">

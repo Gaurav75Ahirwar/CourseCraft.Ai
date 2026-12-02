@@ -236,6 +236,8 @@ function LessonView({ courseId, mi, li }) {
               lesson={lesson}
               courseTitle={course?.title}
               moduleTitle={`Module ${mi + 1} · ${course?.modules[mi]?.title ?? ""}`}
+              moduleIndex={mi}
+              lessonIndex={li}
               lessonTitle={target?.title ?? lesson.title}
             />
           </div>
