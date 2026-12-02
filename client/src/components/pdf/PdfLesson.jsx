@@ -1,7 +1,22 @@
 const LETTERS = "ABCDEFGH";
 
+// Bullets are drawn by hand: html2canvas renders native list markers with no gap
+function Bullets({ items, className = "" }) {
+  return (
+    <ul className={`space-y-1 ${className}`}>
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-2">
+          <span aria-hidden="true">•</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // Every element marked data-pdf-block becomes one image in the PDF.
-// data-pdf-keep means "keep this together with the block that follows".
+// data-pdf-keep: stays with what follows. data-pdf-break: starts a new page.
+// data-pdf-lines: a paragraph that may be split between pages.
 export default function PdfLesson({
   lesson,
   courseTitle,
@@ -34,11 +49,10 @@ export default function PdfLesson({
       {lesson.objectives?.length > 0 && (
         <div data-pdf-block className="mt-6 rounded-xl border border-line p-5">
           <p className="font-semibold">What you'll learn</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-muted">
-            {lesson.objectives.map((o, i) => (
-              <li key={i}>{o}</li>
-            ))}
-          </ul>
+          <Bullets
+            items={lesson.objectives}
+            className="mt-2 text-[15px] leading-relaxed text-muted"
+          />
         </div>
       )}
 
@@ -67,6 +81,7 @@ export default function PdfLesson({
               <p
                 key={i}
                 data-pdf-block
+                data-pdf-lines
                 className="mt-3 whitespace-pre-line font-serif text-[17px] leading-8"
               >
                 {b.text}
@@ -105,12 +120,32 @@ export default function PdfLesson({
         }
       })}
 
-      {quiz.length > 0 && (
+      {lesson.suggestedReadings?.length > 0 && (
         <>
           <h2
             data-pdf-block
             data-pdf-keep
             className="mt-10 text-2xl font-bold leading-snug"
+          >
+            Suggested reading
+          </h2>
+          <div data-pdf-block className="mt-3">
+            <Bullets
+              items={lesson.suggestedReadings}
+              className="text-[15px] text-muted"
+            />
+          </div>
+        </>
+      )}
+
+      {quiz.length > 0 && (
+        <>
+          {/* The quiz starts on its own page... */}
+          <h2
+            data-pdf-block
+            data-pdf-break
+            data-pdf-keep
+            className="text-2xl font-bold leading-snug"
           >
             Check your understanding
           </h2>
@@ -137,10 +172,12 @@ export default function PdfLesson({
             </div>
           ))}
 
+          {/* ...and the answer key on the page after it */}
           <h2
             data-pdf-block
+            data-pdf-break
             data-pdf-keep
-            className="mt-10 text-2xl font-bold leading-snug"
+            className="text-2xl font-bold leading-snug"
           >
             Answer key
           </h2>
@@ -158,26 +195,6 @@ export default function PdfLesson({
               </p>
             ))}
           </div>
-        </>
-      )}
-
-      {lesson.suggestedReadings?.length > 0 && (
-        <>
-          <h2
-            data-pdf-block
-            data-pdf-keep
-            className="mt-10 text-2xl font-bold leading-snug"
-          >
-            Suggested reading
-          </h2>
-          <ul
-            data-pdf-block
-            className="mt-3 list-disc space-y-1 pl-5 text-[15px] text-muted"
-          >
-            {lesson.suggestedReadings.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
         </>
       )}
     </>
