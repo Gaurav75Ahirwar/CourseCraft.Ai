@@ -13,11 +13,12 @@ if (dnsServers?.length) {
 
 const connectDB = require("./config/db");
 
+const userRoutes = require("./routes/userRoutes");
 const courseRoutes = require("./routes/courseRoutes");
 const moduleRoutes = require("./routes/moduleRoutes");
 const lessonRoutes = require("./routes/lessonRoutes");
 const generationRoutes = require("./routes/generationRoutes");
-const userRoutes = require("./routes/userRoutes");
+const youtubeRoutes = require("./routes/youtubeRoutes");
 
 const errorHandler = require("./middlewares/errorHandler");
 
@@ -30,6 +31,8 @@ app.use("/api/modules", moduleRoutes);
 app.use("/api/lessons", lessonRoutes);
 app.use("/api/generate", generationRoutes);
 app.use("/api/me", userRoutes);
+app.use("/api/youtube", youtubeRoutes);
+
 app.use(errorHandler);
 
 app.get("/", (req, res) => {
