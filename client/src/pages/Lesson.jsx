@@ -7,6 +7,7 @@ import LoadingSpinner from "../components/LoadingSpinner";
 import ErrorMessage from "../components/ErrorMessage";
 import StatusIcon from "../components/StatusIcon";
 import LessonMenu from "../components/LessonMenu";
+import LessonPDFExporter from "../components/LessonPDFExporter";
 
 const STATUS_LABEL = {
   not_started: "Not started",
@@ -216,7 +217,7 @@ function LessonView({ courseId, mi, li }) {
             </section>
           )}
 
-          <div className="mt-12 flex justify-center">
+          <div className="mt-12 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={toggleRead}
@@ -230,6 +231,15 @@ function LessonView({ courseId, mi, li }) {
             >
               {isDone ? "✓ Marked as read · Undo" : "Mark as read"}
             </button>
+
+            <LessonPDFExporter
+              lesson={lesson}
+              courseTitle={course?.title}
+              moduleTitle={`Module ${mi + 1} · ${course?.modules[mi]?.title ?? ""}`}
+              moduleIndex={mi}
+              lessonIndex={li}
+              lessonTitle={target?.title ?? lesson.title}
+            />
           </div>
         </>
       )}
