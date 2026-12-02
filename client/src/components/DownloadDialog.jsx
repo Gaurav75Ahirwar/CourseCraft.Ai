@@ -134,14 +134,16 @@ export default function DownloadDialog({
   const title = `Download ${scope}`;
 
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={onClose} wide centered>
       {stage === "loading" && (
-        <p className="mt-3 text-sm text-muted">Checking your lessons...</p>
+        <p className="mt-3 text-center text-sm text-muted">
+          Checking your lessons...
+        </p>
       )}
 
       {stage === "choose" && (
         <>
-          <p className="mt-3 text-sm">
+          <p className="mt-3 text-center text-sm">
             <span className="font-semibold">
               {readyCount} of {lessons.length} lessons are ready.
             </span>{" "}
@@ -169,7 +171,7 @@ export default function DownloadDialog({
             </button>
           </div>
 
-          <p className="mt-4 text-xs leading-relaxed text-muted">
+          <p className="mt-4 text-center text-xs leading-relaxed text-muted">
             Generating can take several minutes and uses your AI generation
             quota. You can cancel at any time, and lessons already generated are
             kept.
@@ -189,29 +191,29 @@ export default function DownloadDialog({
 
       {stage === "done" && result && (
         <>
-          <p className="mt-3 text-sm">
+          <p className="mt-3 text-center text-sm">
             Your download has started:{" "}
             <span className="font-semibold">{result.filename}</span> with{" "}
             {result.count} {result.count === 1 ? "lesson" : "lessons"}.
           </p>
           {result.notGenerated > 0 && (
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-center text-sm text-muted">
               {result.notGenerated} not-yet-generated{" "}
               {result.notGenerated === 1 ? "lesson was" : "lessons were"} left
               out.
             </p>
           )}
           {result.failed > 0 && (
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-center text-sm text-muted">
               {result.failed} {result.failed === 1 ? "lesson" : "lessons"} could
               not be generated because the AI service was busy. Try again later.
             </p>
           )}
-          <div className="mt-5 flex justify-end">
+          <div className="mt-5 flex justify-center">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-95"
+              className="rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-95"
             >
               Close
             </button>
@@ -223,15 +225,15 @@ export default function DownloadDialog({
         <>
           <p
             role="alert"
-            className="mt-3 text-sm text-red-600 dark:text-red-400"
+            className="mt-3 text-center text-sm text-red-600 dark:text-red-400"
           >
             {error}
           </p>
-          <div className="mt-5 flex justify-end">
+          <div className="mt-5 flex justify-center">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-line px-4 py-2 text-sm font-medium transition hover:border-fg/40"
+              className="rounded-xl border border-line px-5 py-2 text-sm font-medium transition hover:border-fg/40"
             >
               Close
             </button>

@@ -5,6 +5,8 @@ export default function Dialog({
   children,
   onClose,
   dismissible = true,
+  wide = false,
+  centered = false,
 }) {
   const ref = useRef(null);
 
@@ -23,10 +25,20 @@ export default function Dialog({
       onClick={(e) => {
         if (dismissible && e.target === ref.current) onClose(); // click on the backdrop
       }}
-      className="m-auto w-[min(26rem,calc(100%-2rem))] rounded-2xl border border-line bg-surface p-0 text-fg shadow-xl backdrop:bg-black/50"
+      className={`m-auto rounded-2xl border border-line bg-surface p-0 text-fg shadow-xl backdrop:bg-black/50 ${
+        wide
+          ? "w-[min(30rem,calc(100%-2rem))]"
+          : "w-[min(26rem,calc(100%-2rem))]"
+      }`}
     >
       <div className="p-6">
-        <h3 className="text-lg font-bold">{title}</h3>
+        <h3
+          className={
+            centered ? "text-center text-2xl font-bold" : "text-lg font-bold"
+          }
+        >
+          {title}
+        </h3>
         {children}
       </div>
     </dialog>

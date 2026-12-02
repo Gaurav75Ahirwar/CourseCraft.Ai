@@ -5,6 +5,7 @@ import { useCourseSync } from "../hooks/useCourseSync";
 import ActionMenu from "./ActionMenu";
 import RenameDialog from "./RenameDialog";
 import ConfirmDialog from "./ConfirmDialog";
+import LessonDownload from "./LessonDownload";
 
 export default function LessonMenu({
   lesson,
@@ -12,7 +13,7 @@ export default function LessonMenu({
   showStatus = true,
   className = "",
 }) {
-  const [dialog, setDialog] = useState(null); // "rename" | "delete" | null
+  const [dialog, setDialog] = useState(null); // "rename" | "download" | "delete" | null
   const { bump } = useCourseSync();
   const navigate = useNavigate();
   const onLessonPage = useMatch(
@@ -39,6 +40,7 @@ export default function LessonMenu({
   }
 
   items.push({ label: "Rename", onClick: () => setDialog("rename") });
+  items.push({ label: "Download PDF", onClick: () => setDialog("download") });
   items.push({
     label: "Delete",
     danger: true,
@@ -61,6 +63,14 @@ export default function LessonMenu({
             await api.updateLesson(lesson._id, { title });
             bump();
           }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+
+      {dialog === "download" && (
+        <LessonDownload
+          courseId={courseId}
+          lessonId={lesson._id}
           onClose={() => setDialog(null)}
         />
       )}
