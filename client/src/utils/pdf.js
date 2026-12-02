@@ -4,26 +4,24 @@ const MARGIN = 15;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 const BOTTOM = PAGE_H - MARGIN;
 const CONTENT_H = BOTTOM - MARGIN;
-const SCALE = 2; // image sharpness
 const MIN_LINES = 2; // never leave fewer than two lines of a paragraph alone on a page
 const MIN_SPLIT_MM = 40; // don't start slicing a tall block in a smaller gap than this
 const EPS = 0.01;
 
-export function pdfFilename(title) {
-    const clean = (title || "")
-        .replace(/[\\/:*?"<>|]+/g, "")
-        .trim()
-        .replace(/\s+/g, "-")
-        .slice(0, 80);
-    return `${clean || "lesson"}.pdf`;
-}
+// Resolves after the browser has painted what React just rendered
+export const nextFrame = () =>
+    new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-// Turns every [data-pdf-block] inside `root` into images and lays them out on A4 pages.
+// Turns every [data-pdf-block] inside `root` into images, lays them out on A4 pages
+// and returns the PDF as a Blob.
 // Block attributes:
 //   data-pdf-keep   keep this block together with the start of the next one (headings)
 //   data-pdf-break  always start a new page before this block
 //   data-pdf-lines  the block is a paragraph that may be split between pages at line boundaries
-export async function exportElementToPdf(root, { filename, onProgress, signal }) {
+export async function buildPdfBlob(
+    root,
+    { onProgress, signal, scale = 2, quality = 0.92 } = {}
+) {
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
         import("html2canvas-pro"),
         import("jspdf"),
@@ -42,7 +40,7 @@ export async function exportElementToPdf(root, { filename, onProgress, signal })
     for (let i = 0; i < els.length; i++) {
         const el = els[i];
         const canvas = await html2canvas(el, {
-            scale: SCALE,
+            scale,
             backgroundColor: "#ffffff",
             windowWidth: 1280,
             logging: false,
@@ -59,8 +57,8 @@ export async function exportElementToPdf(root, { filename, onProgress, signal })
         items.push({
             canvas,
             gap: (parseFloat(style.marginTop) || 0) * mmPerPx,
-            w: (canvas.width / SCALE) * mmPerPx,
-            h: (canvas.height / SCALE) * mmPerPx,
+            w: (canvas.width / scale) * mmPerPx,
+            h: (canvas.height / scale) * mmPerPx,
             keep: el.hasAttribute("data-pdf-keep"),
             pageBreak: el.hasAttribute("data-pdf-break"),
             lines,
@@ -104,7 +102,7 @@ export async function exportElementToPdf(root, { filename, onProgress, signal })
         }
 
         pdf.addImage(
-            canvas.toDataURL("image/jpeg", 0.92),
+            canvas.toDataURL("image/jpeg", quality),
             "JPEG",
             MARGIN,
             y,
@@ -186,5 +184,5 @@ export async function exportElementToPdf(root, { filename, onProgress, signal })
     }
 
     signal?.throwIfAborted();
-    pdf.save(filename);
+    return pdf.output("blob");
 }
