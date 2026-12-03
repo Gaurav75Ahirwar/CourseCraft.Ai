@@ -1,5 +1,5 @@
 import { useState } from "react";
-import CourseList from "../components/CourseList";
+import CourseList from "../components/course/CourseList";
 
 export default function Courses() {
   const [query, setQuery] = useState("");

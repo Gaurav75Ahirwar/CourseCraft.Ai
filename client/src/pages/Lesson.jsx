@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../utils/api";
 import { useCourseSync } from "../hooks/useCourseSync";
-import LessonRenderer from "../components/LessonRenderer";
-import LoadingSpinner from "../components/LoadingSpinner";
-import ErrorMessage from "../components/ErrorMessage";
-import StatusIcon from "../components/StatusIcon";
-import LessonMenu from "../components/LessonMenu";
-import LessonPDFExporter from "../components/LessonPDFExporter";
+import LessonRenderer from "../components/lesson/LessonRenderer";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import ErrorMessage from "../components/ui/ErrorMessage";
+import StatusIcon from "../components/ui/StatusIcon";
+import LessonMenu from "../components/lesson/LessonMenu";
+import LessonPDFExporter from "../components/export/LessonPDFExporter";
 
 const STATUS_LABEL = {
   not_started: "Not started",

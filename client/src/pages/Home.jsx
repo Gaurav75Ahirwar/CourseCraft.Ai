@@ -3,13 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useDisplayName } from "../hooks/useDisplayName";
 import { api } from "../utils/api";
-import PromptForm from "../components/PromptForm";
-import PromptBar from "../components/PromptBar";
-import QuestionCard from "../components/QuestionCard";
-import LoadingSpinner from "../components/LoadingSpinner";
-import ErrorMessage from "../components/ErrorMessage";
-import ContinueCard from "../components/ContinueCard";
-import CourseCarousel from "../components/CourseCarousel";
+import PromptForm from "../components/dashboard/PromptForm";
+import PromptBar from "../components/dashboard/PromptBar";
+import QuestionCard from "../components/dashboard/QuestionCard";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import ErrorMessage from "../components/ui/ErrorMessage";
+import ContinueCard from "../components/dashboard/ContinueCard";
+import CourseCarousel from "../components/dashboard/CourseCarousel";
 
 const PENDING_KEY = "pendingPrompt";
 

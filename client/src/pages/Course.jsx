@@ -3,13 +3,13 @@ import { useParams, Link } from "react-router-dom";
 import { api } from "../utils/api";
 import { countProgress, findResume } from "../utils/progress";
 import { useCourseSync } from "../hooks/useCourseSync";
-import LoadingSpinner from "../components/LoadingSpinner";
-import ErrorMessage from "../components/ErrorMessage";
-import StatusIcon from "../components/StatusIcon";
-import ProgressBar from "../components/ProgressBar";
-import CourseMenu from "../components/CourseMenu";
-import ModuleMenu from "../components/ModuleMenu";
-import LessonMenu from "../components/LessonMenu";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import ErrorMessage from "../components/ui/ErrorMessage";
+import StatusIcon from "../components/ui/StatusIcon";
+import ProgressBar from "../components/ui/ProgressBar";
+import CourseMenu from "../components/course/CourseMenu";
+import ModuleMenu from "../components/course/ModuleMenu";
+import LessonMenu from "../components/lesson/LessonMenu";
 
 const REVEAL =
   "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100";

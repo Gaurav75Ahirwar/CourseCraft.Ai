@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { api } from "../utils/api";
 import { useProfile } from "../hooks/useProfile";
-import Avatar from "../components/Avatar";
-import UsernameDialog from "../components/UsernameDialog";
+import Avatar from "../components/ui/Avatar";
+import UsernameDialog from "../components/auth/UsernameDialog";
 
 export default function User() {
   const { user, logout } = useAuth0();
