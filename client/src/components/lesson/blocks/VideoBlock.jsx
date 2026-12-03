@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { api } from "../../../utils/api";
 
 export default function VideoBlock({ block }) {
-  const [state, setState] = useState({ status: "loading", video: null });
+  const [state, setState] = useState({
+    status: "loading",
+    video: null,
+    message: "",
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -10,10 +14,12 @@ export default function VideoBlock({ block }) {
     api
       .getVideo(block.query)
       .then((video) => {
-        if (!cancelled) setState({ status: "ready", video });
+        if (!cancelled) setState({ status: "ready", video, message: "" });
       })
-      .catch(() => {
-        if (!cancelled) setState({ status: "failed", video: null });
+      .catch((err) => {
+        if (!cancelled) {
+          setState({ status: "failed", video: null, message: err.message });
+        }
       });
 
     return () => {
@@ -35,22 +41,27 @@ export default function VideoBlock({ block }) {
     )}`;
 
     return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-5 flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm transition hover:border-fg/30 hover:shadow-md"
-      >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg">
-          ▶
-        </span>
-        <span>
-          <span className="block text-xs font-medium uppercase tracking-wide text-muted">
-            Search on YouTube
+      <div className="mt-5">
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-sm transition hover:border-fg/30 hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg">
+            ▶
           </span>
-          <span className="text-sm font-semibold">{block.query}</span>
-        </span>
-      </a>
+          <span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-muted">
+              Search on YouTube
+            </span>
+            <span className="text-sm font-semibold">{block.query}</span>
+          </span>
+        </a>
+        {state.message && (
+          <p className="mt-2 text-xs text-muted">{state.message}</p>
+        )}
+      </div>
     );
   }
 

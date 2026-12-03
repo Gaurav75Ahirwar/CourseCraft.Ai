@@ -16,3 +16,16 @@ export function findResume(course) {
     }
     return { mi: 0, li: 0 };
 }
+
+// not_started: nothing opened yet · in_progress: something opened or read · finished: every lesson read
+export function courseStage(course) {
+    const lessons = course.modules.flatMap((m) => m.lessons);
+
+    if (lessons.length > 0 && lessons.every((l) => l.status === "done")) {
+        return "finished";
+    }
+    if (lessons.some((l) => (l.status ?? "not_started") !== "not_started")) {
+        return "in_progress";
+    }
+    return "not_started";
+}

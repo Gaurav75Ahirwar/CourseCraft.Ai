@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../utils/api";
-import { countProgress, findResume } from "../utils/progress";
+import { countProgress, courseStage, findResume } from "../utils/progress";
 import { useCourseSync } from "../hooks/useCourseSync";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 import ErrorMessage from "../components/ui/ErrorMessage";
@@ -19,6 +19,11 @@ export default function Course() {
   const { version } = useCourseSync();
   const [course, setCourse] = useState(null);
   const [error, setError] = useState("");
+  const START_LABEL = {
+    not_started: "Start course",
+    in_progress: "Resume course",
+    finished: "Review course",
+  };
 
   // Reloads when the course changes or when something is renamed, deleted or marked read
   useEffect(() => {
@@ -43,8 +48,7 @@ export default function Course() {
 
   const { done, total } = countProgress(course);
   const resume = findResume(course);
-  const startLabel =
-    done === 0 ? "Start course" : done === total ? "Review course" : "Continue";
+  const startLabel = START_LABEL[courseStage(course)];
 
   return (
     <div className="mx-auto max-w-3xl">
