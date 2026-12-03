@@ -1,8 +1,8 @@
 import { Routes, Route } from "react-router-dom";
-import AuthGate from "./components/AuthGate";
-import RequireAuth from "./components/RequireAuth";
-import UsernameGate from "./components/UsernameGate";
-import Layout from "./components/Layout";
+import AuthGate from "./components/auth/AuthGate";
+import RequireAuth from "./components/auth/RequireAuth";
+import UsernameGate from "./components/auth/UsernameGate";
+import Layout from "./components/layout/Layout";
 import AuthRedirect from "./pages/AuthRedirect";
 import Home from "./pages/Home";
 import Courses from "./pages/Courses";
