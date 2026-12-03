@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../utils/api";
-import { countProgress, findResume } from "../../utils/progress";
+import { countProgress, courseStage, findResume } from "../../utils/progress";
 import { getLastCourseId, setLastCourseId } from "../../utils/lastCourse";
 import { useCourseSync } from "../../hooks/useCourseSync";
 import ProgressBar from "../ui/ProgressBar";
@@ -12,6 +12,11 @@ export default function ContinueCard() {
   const [courses, setCourses] = useState(null);
   const [selectedId, setSelectedId] = useState(getLastCourseId);
   const [course, setCourse] = useState(null);
+  const LABEL = {
+    not_started: "Start",
+    in_progress: "Resume",
+    finished: "Review",
+  };
 
   // The user's courses, for the picker
   useEffect(() => {
@@ -62,6 +67,7 @@ export default function ContinueCard() {
   const { mi, li } = findResume(course);
   const lesson = course.modules[mi].lessons[li];
   const finished = done === total;
+  const stage = courseStage(course);
 
   const pick = (id) => {
     setSelectedId(id);
@@ -114,7 +120,7 @@ export default function ContinueCard() {
             }
             className="shrink-0 rounded-xl bg-accent px-5 py-2.5 text-center text-sm font-semibold text-accent-fg transition hover:brightness-95 active:scale-[0.98]"
           >
-            {finished ? "Review course" : done === 0 ? "Start" : "Continue"}
+            {LABEL[stage]}
           </Link>
         </div>
       </div>
