@@ -12,6 +12,7 @@ import Icon from "../ui/Icon";
 import StatusIcon from "../ui/StatusIcon";
 import ProgressBar from "../ui/ProgressBar";
 import LessonMenu from "../lesson/LessonMenu";
+import Logo from "../ui/Logo";
 
 const linkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
@@ -168,8 +169,8 @@ export default function SidebarNavigation({ onNavigate }) {
   return (
     <div className="flex h-full flex-col">
       <div className="px-4 pb-3 pt-5">
-        <Link to="/" onClick={onNavigate} className="text-xl font-extrabold">
-          CourseCraft
+        <Link to="/" onClick={onNavigate} aria-label="CourseCraft home">
+          <Logo />
         </Link>
       </div>
 

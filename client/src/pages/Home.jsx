@@ -98,6 +98,13 @@ export default function Home() {
   if (!isAuthenticated) {
     return (
       <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-2xl flex-col items-center justify-center text-center">
+        <img
+          src="/logo-full.png"
+          alt="CourseCraft.ai"
+          width="96"
+          height="96"
+          className="mb-6 h-24 w-24"
+        />
         <h2 className="text-balance text-4xl font-bold leading-tight tracking-tight md:text-5xl">
           Learn anything with just a text
         </h2>

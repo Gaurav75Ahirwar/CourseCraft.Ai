@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import SidebarNavigation from "./SidebarNavigation";
 import Icon from "../ui/Icon";
+import Logo from "../ui/Logo";
 
 export default function Layout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -19,7 +20,7 @@ export default function Layout() {
         >
           <Icon name="menu" />
         </button>
-        <span className="text-lg font-extrabold">CourseCraft</span>
+        <Logo />
       </header>
 
       {/* Desktop sidebar */}
