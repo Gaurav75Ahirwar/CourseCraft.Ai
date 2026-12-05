@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 require("dotenv").config();
 
 const dns = require("dns");
@@ -24,8 +25,31 @@ const errorHandler = require("./middlewares/errorHandler");
 
 const app = express();
 
-app.use(cors());
+// Websites allowed to call this API (comma-separated, no trailing slash needed)
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map((url) => url.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+
+app.use(helmet());
+app.use(
+    cors({
+        origin(origin, callback) {
+            // Requests without an Origin header (health checks, curl) are allowed
+            callback(null, !origin || allowedOrigins.includes(origin));
+        }
+    })
+);
 app.use(express.json());
+
+app.get("/", (req, res) => {
+    res.json({ message: "CourseCraft.Ai backend is running" });
+});
+
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 app.use("/api/courses", courseRoutes);
 app.use("/api/modules", moduleRoutes);
 app.use("/api/lessons", lessonRoutes);
@@ -34,10 +58,6 @@ app.use("/api/me", userRoutes);
 app.use("/api/youtube", youtubeRoutes);
 
 app.use(errorHandler);
-
-app.get("/", (req, res) => {
-    res.json({ message: "CourseCraft.Ai backend is running" });
-});
 
 const PORT = process.env.PORT || 5000;
 
