@@ -15,6 +15,10 @@ const lessonSchema = new mongoose.Schema(
         objectives: [String],
         keyTopics: [String],
         suggestedReadings: [String],
+        hinglish: {
+            type: [String],
+            default: []
+        },
         isEnriched: {
             type: Boolean,
             default: false

@@ -30,6 +30,28 @@ const post = (path, body = {}) =>
 const patch = (path, body) =>
     request(path, { method: "PATCH", body: JSON.stringify(body) });
 
+// Like request(), but returns the raw response body (used for audio)
+async function requestBlob(path) {
+    const headers = {};
+
+    if (getToken) {
+        try {
+            headers.Authorization = `Bearer ${await getToken()}`;
+        } catch {
+            throw new Error("Your session has expired. Please log in again.");
+        }
+    }
+
+    const res = await fetch(`${API_BASE}${path}`, { headers });
+
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || "Request failed");
+    }
+
+    return res.blob();
+}
+
 export const api = {
     plan: (message, planningState) =>
         post("/api/generate/plan", { message, planningState }),
@@ -55,4 +77,8 @@ export const api = {
         request("/api/me", { method: "PUT", body: JSON.stringify({ username }) }),
 
     getVideo: (query) => request(`/api/youtube?query=${encodeURIComponent(query)}`),
+
+    getAudioScript: (lessonId) => post(`/api/audio/lessons/${lessonId}/script`),
+    getAudioPart: (lessonId, index) =>
+        requestBlob(`/api/audio/lessons/${lessonId}/parts/${index}`),
 };
