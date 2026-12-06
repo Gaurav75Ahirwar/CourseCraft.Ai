@@ -8,6 +8,8 @@ import ErrorMessage from "../components/ui/ErrorMessage";
 import StatusIcon from "../components/ui/StatusIcon";
 import LessonMenu from "../components/lesson/LessonMenu";
 import LessonPDFExporter from "../components/export/LessonPDFExporter";
+import HinglishPlayer from "../components/lesson/HinglishPlayer";
+import { lessonPdfName } from "../utils/export/names";
 
 const STATUS_LABEL = {
   not_started: "Not started",
@@ -239,6 +241,15 @@ function LessonView({ courseId, mi, li }) {
               moduleIndex={mi}
               lessonIndex={li}
               lessonTitle={target?.title ?? lesson.title}
+            />
+
+            <HinglishPlayer
+              lessonId={lesson._id}
+              fileName={lessonPdfName(
+                mi,
+                li,
+                target?.title ?? lesson.title,
+              ).replace(/\.pdf$/, " (Hinglish).wav")}
             />
           </div>
         </>
