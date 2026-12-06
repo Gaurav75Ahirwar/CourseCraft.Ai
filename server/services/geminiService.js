@@ -9,16 +9,29 @@ const MODELS = (process.env.GEMINI_MODELS || "gemini-3.8-flash")
   .split(",")
   .map(m => m.trim());
 
-async function generateWithRetry(params, retries = 4) {
-  for (const model of MODELS) {
+async function generateWithRetry(
+  params,
+  { models = MODELS, retries = 4, anyError = false } = {}
+) {
+  for (const model of models) {
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
         return await ai.models.generateContent({ ...params, model });
       } catch (err) {
         const retryable = [429, 500, 503, 504].includes(err.status);
-        if (!retryable) throw err;
-        if (attempt === retries) break; // move on to the next model
-        await new Promise(r => setTimeout(r, 2000 * 2 ** attempt)); // 2s, 4s, 8s, 16s
+
+        if (!retryable) {
+          if (!anyError) throw err;
+          console.warn(
+            `Gemini model ${model} failed (${err.status ?? "error"}); trying the next one`
+          );
+          break; // move on to the next model
+        }
+        if (attempt === retries) {
+          console.warn(`Gemini model ${model} is busy; trying the next one`);
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt)); // 2s, 4s, 8s, 16s
       }
     }
   }
@@ -347,5 +360,6 @@ Rules:
 module.exports = {
   generateCourseOutline,
   generateLessonContent,
-  extractPlanningInfo
+  extractPlanningInfo,
+  generateWithRetry
 };
