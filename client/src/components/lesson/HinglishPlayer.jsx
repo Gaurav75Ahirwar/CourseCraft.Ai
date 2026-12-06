@@ -3,17 +3,41 @@ import { api } from "../../utils/api";
 import { mergeWavBlobs } from "../../utils/audio";
 import { downloadBlob } from "../../utils/export/download";
 import Icon from "../ui/Icon";
-import ProgressBar from "../ui/ProgressBar";
+
+const FALLBACK_CPS = 14; // characters spoken per second, until the real speed is measured
+
+const formatTime = (seconds) => {
+  const s = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+// Length of a WAV file, read from its header (the server writes a plain 44-byte header)
+async function wavSeconds(blob) {
+  const h = new DataView(await blob.slice(0, 44).arrayBuffer());
+  const channels = h.getUint16(22, true);
+  const rate = h.getUint32(24, true);
+  const bits = h.getUint16(34, true);
+  const bytesPerSecond = rate * channels * (bits / 8);
+  return bytesPerSecond > 0 ? (blob.size - 44) / bytesPerSecond : 0;
+}
+
+const smallButton =
+  "rounded-xl border border-line px-3 py-1.5 text-xs font-medium transition hover:border-fg/40 disabled:opacity-60";
 
 export default function HinglishPlayer({ lessonId, fileName }) {
   const audioRef = useRef(null);
   const urlRef = useRef(null);
-  const blobsRef = useRef(new Map()); // part index -> Promise<Blob>
+  const loadedRef = useRef(new Map()); // part index -> Promise<Blob>
   const countRef = useRef(0);
+  const jumpRef = useRef(0); // identifies the latest request to play a part
 
-  const [status, setStatus] = useState("idle"); // idle | preparing | playing | paused | done | error
-  const [parts, setParts] = useState([]);
+  // idle | preparing | buffering | playing | paused | done | error
+  const [status, setStatus] = useState("idle");
+  const [parts, setParts] = useState([]); // the Hinglish text of each part
+  const [durations, setDurations] = useState([]); // seconds per part, null until generated
   const [index, setIndex] = useState(0);
+  const [time, setTime] = useState(0); // seconds into the current part
+  const [dragPos, setDragPos] = useState(null); // slider position while dragging
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -26,31 +50,95 @@ export default function HinglishPlayer({ lessonId, fileName }) {
     };
   }, []);
 
+  // Smooth progress: read the playback time every frame while playing
+  useEffect(() => {
+    if (status !== "playing") return;
+    let frame;
+
+    const tick = () => {
+      const audio = audioRef.current;
+      if (audio) setTime(audio.currentTime);
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [status]);
+
+  // ---- one timeline for the whole lesson ----
+  const knownSeconds = durations.reduce((n, d) => n + (d ?? 0), 0);
+  const knownChars = parts.reduce(
+    (n, p, i) => n + (durations[i] != null ? p.length : 0),
+    0,
+  );
+  const charsPerSecond =
+    knownSeconds > 0 ? knownChars / knownSeconds : FALLBACK_CPS;
+  const lengths = parts.map(
+    (p, i) => durations[i] ?? p.length / charsPerSecond,
+  );
+  const offsets = lengths.map((_, i) =>
+    lengths.slice(0, i).reduce((n, l) => n + l, 0),
+  );
+  const total = lengths.reduce((n, l) => n + l, 0);
+  const exact = parts.length > 0 && durations.every((d) => d != null);
+  const position = (offsets[index] ?? 0) + time;
+  const shown = dragPos ?? position;
+
   const loadPart = (i) => {
-    if (!blobsRef.current.has(i)) {
-      const promise = api.getAudioPart(lessonId, i);
-      promise.catch(() => blobsRef.current.delete(i)); // allows a retry after a failure
-      blobsRef.current.set(i, promise);
+    if (!loadedRef.current.has(i)) {
+      const promise = api.getAudioPart(lessonId, i).then(async (blob) => {
+        const seconds = await wavSeconds(blob);
+        setDurations((d) => {
+          const copy = d.slice();
+          copy[i] = seconds;
+          return copy;
+        });
+        return blob;
+      });
+      promise.catch(() => loadedRef.current.delete(i)); // allows a retry after a failure
+      loadedRef.current.set(i, promise);
     }
-    return blobsRef.current.get(i);
+    return loadedRef.current.get(i);
   };
 
-  const playPart = async (i) => {
+  const playPart = async (i, { initial = false, startAt = 0 } = {}) => {
     const audio = audioRef.current;
-    const blob = await loadPart(i);
+    const ticket = ++jumpRef.current;
+
+    audio.pause();
+    setStatus(initial ? "preparing" : "buffering");
+    setIndex(i);
+    setTime(startAt);
+
+    let blob;
+    try {
+      blob = await loadPart(i);
+    } catch (err) {
+      if (ticket === jumpRef.current) {
+        setMessage(err.message);
+        setStatus("error");
+      }
+      return;
+    }
+    if (ticket !== jumpRef.current) return; // a newer request replaced this one
 
     const url = URL.createObjectURL(blob);
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     urlRef.current = url;
     audio.src = url;
-    setIndex(i);
+    if (startAt > 0) audio.currentTime = startAt;
 
     try {
       await audio.play();
-      setStatus("playing");
+      if (ticket === jumpRef.current) setStatus("playing");
     } catch (err) {
-      if (err.name !== "NotAllowedError") throw err;
-      setStatus("paused"); // the browser wants a tap on Play
+      if (ticket !== jumpRef.current || err.name === "AbortError") return;
+      if (err.name === "NotAllowedError") {
+        setStatus("paused"); // the browser wants a tap on Play
+      } else {
+        setMessage(err.message);
+        setStatus("error");
+      }
     }
 
     // Prepare the next part while this one plays
@@ -65,26 +153,27 @@ export default function HinglishPlayer({ lessonId, fileName }) {
       const { parts: texts } = await api.getAudioScript(lessonId);
       countRef.current = texts.length;
       setParts(texts);
-      await playPart(0);
+      setDurations(Array(texts.length).fill(null));
+      await playPart(0, { initial: true });
     } catch (err) {
       setMessage(err.message);
       setStatus("error");
     }
   };
 
-  const handleEnded = async () => {
+  const retry = () => {
+    setMessage("");
+    if (countRef.current > 0) playPart(index, { startAt: time });
+    else start();
+  };
+
+  const handleEnded = () => {
     const next = index + 1;
     if (next >= countRef.current) {
       setStatus("done");
       return;
     }
-
-    try {
-      await playPart(next);
-    } catch (err) {
-      setMessage(err.message);
-      setStatus("error");
-    }
+    playPart(next);
   };
 
   const toggle = () => {
@@ -100,17 +189,41 @@ export default function HinglishPlayer({ lessonId, fileName }) {
     }
   };
 
-  const replay = () => {
-    playPart(0).catch((err) => {
-      setMessage(err.message);
-      setStatus("error");
-    });
+  // Jump to a point on the whole-lesson timeline
+  const seekTo = (pos) => {
+    setDragPos(null);
+
+    let target = 0;
+    for (let i = offsets.length - 1; i >= 0; i--) {
+      if (pos >= offsets[i]) {
+        target = i;
+        break;
+      }
+    }
+    const within = Math.max(
+      0,
+      Math.min(pos - offsets[target], lengths[target] - 0.1),
+    );
+
+    if ((status === "playing" || status === "paused") && target === index) {
+      audioRef.current.currentTime = within; // this part is already loaded
+      setTime(within);
+    } else {
+      playPart(target, { startAt: within });
+    }
+  };
+
+  const commitSeek = () => {
+    if (dragPos !== null) seekTo(dragPos);
   };
 
   const stop = () => {
+    jumpRef.current += 1; // cancels any part that is still loading
     audioRef.current.pause();
     setStatus("idle");
     setIndex(0);
+    setTime(0);
+    setDragPos(null);
   };
 
   const download = async () => {
@@ -128,8 +241,10 @@ export default function HinglishPlayer({ lessonId, fileName }) {
     }
   };
 
-  const smallButton =
-    "rounded-xl border border-line px-3 py-1.5 text-xs font-medium transition hover:border-fg/40 disabled:opacity-60";
+  const buffering = status === "buffering";
+  const canSeek =
+    status === "playing" || status === "paused" || status === "done";
+  const inPlayer = canSeek || buffering;
 
   return (
     <>
@@ -167,7 +282,7 @@ export default function HinglishPlayer({ lessonId, fileName }) {
                 {message}
               </p>
               <div className="flex gap-2">
-                <button type="button" onClick={start} className={smallButton}>
+                <button type="button" onClick={retry} className={smallButton}>
                   Try again
                 </button>
                 <button type="button" onClick={stop} className={smallButton}>
@@ -177,45 +292,47 @@ export default function HinglishPlayer({ lessonId, fileName }) {
             </div>
           )}
 
-          {(status === "playing" ||
-            status === "paused" ||
-            status === "done") && (
+          {inPlayer && (
             <>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={status === "done" ? replay : toggle}
-                  aria-label={
-                    status === "done"
-                      ? "Play again"
-                      : status === "playing"
-                        ? "Pause"
-                        : "Play"
-                  }
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition hover:brightness-95 active:scale-95"
-                >
-                  <Icon
-                    name={status === "playing" ? "pause" : "play"}
-                    className="h-4 w-4"
-                  />
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={status === "done" ? () => playPart(0) : toggle}
+                    disabled={buffering}
+                    aria-label={
+                      status === "done"
+                        ? "Play again"
+                        : status === "playing"
+                          ? "Pause"
+                          : "Play"
+                    }
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition hover:brightness-95 active:scale-95 disabled:opacity-80"
+                  >
+                    {buffering ? (
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent-fg/30 border-t-accent-fg motion-reduce:animate-none" />
+                    ) : (
+                      <Icon
+                        name={status === "playing" ? "pause" : "play"}
+                        className="h-4 w-4"
+                      />
+                    )}
+                  </button>
 
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">Hinglish audio</p>
-                  <p className="text-xs text-muted">
-                    {status === "done"
-                      ? "Finished"
-                      : `Part ${index + 1} of ${parts.length}`}
-                  </p>
-                  <div className="mt-2">
-                    <ProgressBar
-                      done={status === "done" ? parts.length : index}
-                      total={parts.length}
-                    />
+                  <div>
+                    <p className="text-xs text-muted">
+                      {buffering
+                        ? "Preparing this part..."
+                        : status === "done"
+                          ? "Finished"
+                          : status === "paused"
+                            ? "Paused"
+                            : "Playing"}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 gap-2">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={download}
@@ -228,6 +345,32 @@ export default function HinglishPlayer({ lessonId, fileName }) {
                     Close
                   </button>
                 </div>
+              </div>
+
+              <div className="mt-3 flex items-center gap-3">
+                <span className="w-10 text-right text-xs tabular-nums text-muted">
+                  {formatTime(status === "done" ? total : shown)}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={total || 0}
+                  step={0.1}
+                  value={Math.min(
+                    status === "done" ? total : shown,
+                    total || 0,
+                  )}
+                  onChange={(e) => setDragPos(Number(e.target.value))}
+                  onPointerUp={commitSeek}
+                  onKeyUp={commitSeek}
+                  disabled={!canSeek}
+                  aria-label="Seek in the lesson audio"
+                  className="h-1.5 flex-1 cursor-pointer accent-accent disabled:cursor-default disabled:opacity-50"
+                />
+                <span className="w-12 text-xs tabular-nums text-muted">
+                  {exact ? "" : "~"}
+                  {formatTime(total)}
+                </span>
               </div>
 
               {status !== "done" && parts[index] && (
