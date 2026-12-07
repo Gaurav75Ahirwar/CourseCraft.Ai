@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { api } from "../../utils/api";
-import { collectLessons, exportCourseZip } from "../../utils/export/courseExport";
+import {
+  collectLessons,
+  exportCourseZip,
+} from "../../utils/export/courseExport";
 import { downloadBlob } from "../../utils/export/download";
 import { nextFrame } from "../../utils/export/pdf";
 import { courseZipName, moduleZipName } from "../../utils/export/names";
 import Dialog from "../ui/Dialog";
-import ProgressBar from "../ui/ProgressBar";
+import ExportOverlay from "./ExportOverlay";
 
 const PHASE_LABEL = {
   load: "Loading lessons",
@@ -104,30 +106,15 @@ export default function DownloadDialog({
   const missingCount = lessons.length - readyCount;
 
   if (stage === "working") {
-    return createPortal(
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-page p-6">
-        <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lg">
-          <p className="font-semibold">{PHASE_LABEL[step.phase]}</p>
-          <div className="mt-4">
-            <ProgressBar done={step.done} total={step.total} />
-          </div>
-          <p className="mt-2 text-sm text-muted">
-            {step.done} of {step.total}
-          </p>
-          <p className="mt-3 text-xs text-muted">
-            Please keep this tab open. Lessons that are already generated stay
-            saved if you cancel.
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-5 rounded-xl border border-line px-4 py-2 text-sm font-medium transition hover:border-fg/40"
-          >
-            Cancel
-          </button>
-        </div>
-      </div>,
-      document.body,
+    return (
+      <ExportOverlay
+        title={PHASE_LABEL[step.phase]}
+        text={`${step.done} of ${step.total}`}
+        done={step.done}
+        total={step.total}
+        hint="Please keep this screen open. Lessons that are already generated stay saved if you cancel."
+        onCancel={onClose}
+      />
     );
   }
 

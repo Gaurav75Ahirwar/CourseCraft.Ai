@@ -31,7 +31,7 @@ export default function Dialog({
           : "w-[min(26rem,calc(100%-2rem))]"
       }`}
     >
-      <div className="p-6">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-6">
         <h3
           className={
             centered ? "text-center text-2xl font-bold" : "text-lg font-bold"

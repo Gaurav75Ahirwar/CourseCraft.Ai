@@ -254,13 +254,13 @@ export default function HinglishPlayer({ lessonId, fileName }) {
         <button
           type="button"
           onClick={start}
-          className="flex items-center gap-2 rounded-xl border border-line px-5 py-2.5 text-sm font-semibold transition hover:border-fg/40 active:scale-[0.98]"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-line px-5 py-2.5 text-sm font-semibold transition hover:border-fg/40 active:scale-[0.98] sm:w-auto"
         >
           <Icon name="volume" className="h-4 w-4" />
           Listen in Hinglish
         </button>
       ) : (
-        <div className="basis-full rounded-2xl border border-line bg-surface p-4 text-left shadow-sm">
+        <div className="w-full rounded-2xl border border-line bg-surface p-4 text-left shadow-sm">
           {status === "preparing" && (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-sm text-muted">

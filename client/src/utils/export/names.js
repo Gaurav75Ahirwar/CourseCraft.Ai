@@ -28,3 +28,7 @@ export const courseZipName = (title) => `${safeName(title, 90)}.zip`;
 // Inside a course ZIP:  3. Module title / 4. Lesson title.pdf
 export const moduleFolderName = (mi, title) => `${mi + 1}. ${safeName(title)}`;
 export const lessonFileName = (li, title) => `${li + 1}. ${safeName(title)}.pdf`;
+
+// M3L4. Lesson title (Hinglish).wav
+export const lessonAudioName = (mi, li, title) =>
+    `M${mi + 1}L${li + 1}. ${safeName(title, 90)} (Hinglish).wav`;
