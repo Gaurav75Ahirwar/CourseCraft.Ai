@@ -81,4 +81,6 @@ export const api = {
     getAudioScript: (lessonId) => post(`/api/audio/lessons/${lessonId}/script`),
     getAudioPart: (lessonId, index) =>
         requestBlob(`/api/audio/lessons/${lessonId}/parts/${index}`),
+
+    getActivity: () => request("/api/activity"),
 };

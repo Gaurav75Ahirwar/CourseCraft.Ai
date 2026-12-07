@@ -21,6 +21,7 @@ const lessonRoutes = require("./routes/lessonRoutes");
 const generationRoutes = require("./routes/generationRoutes");
 const youtubeRoutes = require("./routes/youtubeRoutes");
 const audioRoutes = require("./routes/audioRoutes");
+const activityRoutes = require("./routes/activityRoutes");
 
 const errorHandler = require("./middlewares/errorHandler");
 
@@ -58,6 +59,7 @@ app.use("/api/generate", generationRoutes);
 app.use("/api/me", userRoutes);
 app.use("/api/youtube", youtubeRoutes);
 app.use("/api/audio", audioRoutes);
+app.use("/api/activity", activityRoutes);
 
 app.use(errorHandler);
 
