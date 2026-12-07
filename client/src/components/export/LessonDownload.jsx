@@ -1,26 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { api } from "../../utils/api";
 import { renderLessonPdf } from "../../utils/export/lessonPdf";
 import { nextFrame } from "../../utils/export/pdf";
 import { downloadBlob } from "../../utils/export/download";
 import { lessonPdfName } from "../../utils/export/names";
+import { locateLesson } from "../../utils/export/locate";
 import Dialog from "../ui/Dialog";
-import LoadingSpinner from "../ui/LoadingSpinner";
-
-// Finds where a lesson sits in the course
-function locate(course, lessonId) {
-  for (let mi = 0; mi < course.modules.length; mi++) {
-    const mod = course.modules[mi];
-    const li = mod.lessons.findIndex((l) => l._id === lessonId);
-    if (li !== -1) return { mi, li, mod, lesson: mod.lessons[li] };
-  }
-  return null;
-}
+import ExportOverlay from "./ExportOverlay";
 
 // Downloads one lesson as a PDF from a menu, generating it first if needed
 export default function LessonDownload({ courseId, lessonId, onClose }) {
   const [text, setText] = useState("Loading lesson...");
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [error, setError] = useState("");
 
   // Keeps the effect from restarting when the parent re-renders with a new onClose
@@ -40,7 +31,7 @@ export default function LessonDownload({ courseId, lessonId, onClose }) {
         const course = await api.getCourse(courseId);
         signal.throwIfAborted();
 
-        const found = locate(course, lessonId);
+        const found = locateLesson(course, lessonId);
         if (!found) throw new Error("Lesson not found");
 
         if (!found.lesson.isEnriched) {
@@ -64,8 +55,10 @@ export default function LessonDownload({ courseId, lessonId, onClose }) {
           },
           {
             signal,
-            onProgress: (done, total) =>
-              setText(`Preparing your PDF · ${done} of ${total} sections`),
+            onProgress: (done, total) => {
+              setProgress({ done, total });
+              setText(`Preparing your PDF · ${done} of ${total} sections`);
+            },
           },
         );
         signal.throwIfAborted();
@@ -106,19 +99,13 @@ export default function LessonDownload({ courseId, lessonId, onClose }) {
     );
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-page p-6">
-      <div className="w-full max-w-md">
-        <LoadingSpinner text={text} />
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-4 rounded-xl border border-line px-4 py-2 text-sm font-medium transition hover:border-fg/40"
-        >
-          Cancel
-        </button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <ExportOverlay
+      title="Download PDF"
+      text={text}
+      done={progress.done}
+      total={progress.total}
+      onCancel={onClose}
+    />
   );
 }

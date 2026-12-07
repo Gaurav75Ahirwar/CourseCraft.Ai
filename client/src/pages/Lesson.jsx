@@ -9,7 +9,7 @@ import StatusIcon from "../components/ui/StatusIcon";
 import LessonMenu from "../components/lesson/LessonMenu";
 import LessonPDFExporter from "../components/export/LessonPDFExporter";
 import HinglishPlayer from "../components/lesson/HinglishPlayer";
-import { lessonPdfName } from "../utils/export/names";
+import { lessonAudioName } from "../utils/export/names";
 
 const STATUS_LABEL = {
   not_started: "Not started",
@@ -219,13 +219,13 @@ function LessonView({ courseId, mi, li }) {
             </section>
           )}
 
-          <div className="mt-12 flex flex-wrap justify-center gap-3">
+          <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
             <button
               type="button"
               onClick={toggleRead}
               disabled={saving}
               aria-pressed={isDone}
-              className={`rounded-xl border px-5 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60 ${
+              className={`flex w-full items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-60 sm:w-auto ${
                 isDone
                   ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                   : "border-line hover:border-fg/40"
@@ -245,11 +245,7 @@ function LessonView({ courseId, mi, li }) {
 
             <HinglishPlayer
               lessonId={lesson._id}
-              fileName={lessonPdfName(
-                mi,
-                li,
-                target?.title ?? lesson.title,
-              ).replace(/\.pdf$/, " (Hinglish).wav")}
+              fileName={lessonAudioName(mi, li, target?.title ?? lesson.title)}
             />
           </div>
         </>

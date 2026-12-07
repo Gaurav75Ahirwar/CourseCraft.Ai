@@ -6,6 +6,7 @@ import ActionMenu from "../ui/ActionMenu";
 import RenameDialog from "../ui/RenameDialog";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import LessonDownload from "../export/LessonDownload";
+import LessonAudioDownload from "../export/LessonAudioDownload";
 
 export default function LessonMenu({
   lesson,
@@ -46,6 +47,7 @@ export default function LessonMenu({
     danger: true,
     onClick: () => setDialog("delete"),
   });
+  items.push({ label: "Download audio", onClick: () => setDialog("audio") });
 
   return (
     <>
@@ -69,6 +71,14 @@ export default function LessonMenu({
 
       {dialog === "download" && (
         <LessonDownload
+          courseId={courseId}
+          lessonId={lesson._id}
+          onClose={() => setDialog(null)}
+        />
+      )}
+
+      {dialog === "audio" && (
+        <LessonAudioDownload
           courseId={courseId}
           lessonId={lesson._id}
           onClose={() => setDialog(null)}
