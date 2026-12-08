@@ -162,7 +162,7 @@ export default function Home() {
       <CourseCarousel />
       <LearningCalendar />
 
-      <div className="sticky bottom-4 z-20 mx-auto mt-auto w-full max-w-2xl text-left">
+      <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto mt-auto w-full max-w-2xl text-left">
         <ErrorMessage message={error} />
         <div className="mt-3">
           {loading ? (

@@ -24,7 +24,7 @@ export default function PromptBar({ onSubmit, initialText = "" }) {
         e.preventDefault();
         submit();
       }}
-      className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2 shadow-lg transition focus-within:border-fg/40"
+      className="flex items-end gap-2 rounded-2xl border-2 border-accent bg-surface p-2 shadow-lg ring-4 ring-accent/15 transition focus-within:ring-accent/30 md:border md:border-line md:ring-0 md:focus-within:border-fg/40"
     >
       <textarea
         ref={ref}
