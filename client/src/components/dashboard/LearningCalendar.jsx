@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { api } from "../../utils/api";
 import { useCourseSync } from "../../hooks/useCourseSync";
 import {
   currentStreak,
   dateKey,
   groupByDay,
+  longestStreak,
   monthGrid,
 } from "../../utils/calendar";
 import Icon from "../ui/Icon";
 import LoadingSpinner from "../ui/LoadingSpinner";
+import ReadingHistoryDialog from "./ReadingHistoryDialog";
 
 const WEEKDAYS = Array.from({ length: 7 }, (_, i) =>
   new Date(2024, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" }),
@@ -18,15 +19,32 @@ const WEEKDAYS = Array.from({ length: 7 }, (_, i) =>
 // Busier days are a stronger yellow
 const shade = (n) =>
   n === 0
-    ? "hover:bg-page"
+    ? ""
     : n === 1
       ? "bg-accent/30 hover:bg-accent/45"
       : n <= 3
-        ? "bg-accent/65 text-accent-fg"
-        : "bg-accent text-accent-fg";
+        ? "bg-accent/65 text-accent-fg hover:bg-accent/80"
+        : "bg-accent text-accent-fg hover:brightness-95";
 
 const arrowButton =
   "flex h-8 w-8 items-center justify-center rounded-full border border-line transition hover:border-fg/40 disabled:cursor-not-allowed disabled:opacity-40";
+
+function Stat({ icon, label, value, active }) {
+  return (
+    <div className="flex flex-1 items-center gap-3 rounded-xl border border-line px-3.5 py-2 sm:flex-none">
+      <Icon
+        name={icon}
+        className={`h-5 w-5 shrink-0 ${active ? "text-amber-500" : "text-muted"}`}
+      />
+      <div>
+        <p className="text-xs text-muted">{label}</p>
+        <p className="text-sm font-semibold tabular-nums">
+          {value} {value === 1 ? "day" : "days"}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function LearningCalendar() {
   const { version } = useCourseSync();
@@ -36,7 +54,8 @@ export default function LearningCalendar() {
     const n = new Date();
     return new Date(n.getFullYear(), n.getMonth(), 1);
   });
-  const [selected, setSelected] = useState(() => dateKey(new Date()));
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [focusDay, setFocusDay] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,22 +79,17 @@ export default function LearningCalendar() {
 
   const days = useMemo(() => groupByDay(items ?? []), [items]);
 
-  if (items === null && !failed) {
-    return (
-      <section>
-        <h3 className="mb-4 text-xl font-bold">Learning calendar</h3>
-        <LoadingSpinner text="Loading your activity..." />
-      </section>
-    );
-  }
-
   if (items === null) {
     return (
       <section>
         <h3 className="mb-4 text-xl font-bold">Learning calendar</h3>
-        <p className="text-sm text-muted">
-          We couldn't load your activity right now.
-        </p>
+        {failed ? (
+          <p className="text-sm text-muted">
+            We couldn't load your activity right now.
+          </p>
+        ) : (
+          <LoadingSpinner text="Loading your activity..." />
+        )}
       </section>
     );
   }
@@ -96,175 +110,135 @@ export default function LearningCalendar() {
     0,
   );
   const streak = currentStreak(days, now);
+  const best = longestStreak(days);
 
-  const goToMonth = (offset) => {
+  const goToMonth = (offset) =>
     setView(new Date(view.getFullYear(), view.getMonth() + offset, 1));
-    setSelected(null);
-  };
 
-  const goToToday = () => {
-    setView(new Date(now.getFullYear(), now.getMonth(), 1));
-    setSelected(todayKey);
+  const openHistory = (key = null) => {
+    setFocusDay(key);
+    setHistoryOpen(true);
   };
-
-  const selectedItems = selected ? (days.get(selected) ?? []) : [];
-  const selectedDate = selected
-    ? (() => {
-        const [y, m, d] = selected.split("-").map(Number);
-        return new Date(y, m - 1, d);
-      })()
-    : null;
 
   return (
     <section>
       <h3 className="mb-4 text-xl font-bold">Learning calendar</h3>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
+      <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-3">
+          <div>
             <p className="font-semibold">{monthLabel}</p>
-            <div className="flex items-center gap-1.5">
-              {!isCurrentMonth && (
-                <button
-                  type="button"
-                  onClick={goToToday}
-                  className="mr-1 text-xs font-medium text-muted hover:text-fg hover:underline"
-                >
-                  Today
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => goToMonth(-1)}
-                aria-label="Previous month"
-                className={arrowButton}
-              >
-                <Icon name="chevronLeft" className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => goToMonth(1)}
-                disabled={isCurrentMonth}
-                aria-label="Next month"
-                className={arrowButton}
-              >
-                <Icon name="chevronRight" className="h-4 w-4" />
-              </button>
-            </div>
+            <p className="text-xs text-muted">
+              {monthCount} {monthCount === 1 ? "lesson" : "lessons"} read
+            </p>
           </div>
 
-          <div className="mt-4 grid grid-cols-7 gap-1.5 text-center">
-            {WEEKDAYS.map((d, i) => (
-              <span key={i} className="pb-1 text-xs font-medium text-muted">
-                {d}
-              </span>
-            ))}
-
-            {cells.map((c) => {
-              if (!c.inMonth) return <span key={c.key} />;
-
-              const count = days.get(c.key)?.length ?? 0;
-              const isFuture = c.key > todayKey;
-              const isToday = c.key === todayKey;
-              const isSelected = c.key === selected;
-              const dayLabel = c.date.toLocaleDateString(undefined, {
-                day: "numeric",
-                month: "long",
-              });
-
-              return (
-                <button
-                  key={c.key}
-                  type="button"
-                  disabled={isFuture}
-                  onClick={() => setSelected(c.key)}
-                  aria-pressed={isSelected}
-                  aria-label={
-                    count
-                      ? `${dayLabel}, ${count} ${count === 1 ? "lesson" : "lessons"} read`
-                      : dayLabel
-                  }
-                  className={`aspect-square rounded-lg text-sm font-medium transition-colors disabled:cursor-default disabled:text-muted/50 ${shade(
-                    count,
-                  )} ${isToday ? "ring-2 ring-fg/60" : ""} ${
-                    isSelected
-                      ? "outline outline-2 outline-offset-1 outline-fg"
-                      : ""
-                  }`}
-                >
-                  {c.date.getDate()}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-1.5">
+            {!isCurrentMonth && (
+              <button
+                type="button"
+                onClick={() =>
+                  setView(new Date(now.getFullYear(), now.getMonth(), 1))
+                }
+                className="mr-1 text-xs font-medium text-muted hover:text-fg hover:underline"
+              >
+                Today
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => goToMonth(-1)}
+              aria-label="Previous month"
+              className={arrowButton}
+            >
+              <Icon name="chevronLeft" className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => goToMonth(1)}
+              disabled={isCurrentMonth}
+              aria-label="Next month"
+              className={arrowButton}
+            >
+              <Icon name="chevronRight" className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-          <div className="flex flex-wrap gap-x-8 gap-y-3">
-            <div>
-              <p className="text-2xl font-bold tabular-nums">{streak}</p>
-              <p className="text-xs text-muted">
-                {streak === 1 ? "day streak" : "day streak"}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xl font-bold tabular-nums">{monthCount}</p>
-              <p className="text-xs text-muted">
-                read in {view.toLocaleDateString(undefined, { month: "long" })}
-              </p>
-            </div>
-          </div>
+        <div className="mt-4 grid grid-cols-7 gap-1.5 text-center">
+          {WEEKDAYS.map((d, i) => (
+            <span key={i} className="pb-1 text-xs font-medium text-muted">
+              {d}
+            </span>
+          ))}
 
-          <div className="mt-5 border-t border-line pt-4">
-            {items.length === 0 ? (
-              <p className="text-sm text-muted">
-                Mark a lesson as read and it will show up here.
-              </p>
-            ) : selectedDate ? (
-              <>
-                <p className="text-sm font-semibold">
-                  {selectedDate.toLocaleDateString(undefined, {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                  })}
-                </p>
-                {selectedItems.length === 0 ? (
-                  <p className="mt-2 text-sm text-muted">
-                    No lessons read on this day.
-                  </p>
-                ) : (
-                  <ul className="mt-3 space-y-1">
-                    {selectedItems.map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          to={`/courses/${item.courseId}/module/${item.moduleIndex}/lesson/${item.lessonIndex}`}
-                          className="block rounded-lg px-2 py-2 transition-colors hover:bg-page"
-                        >
-                          <span className="line-clamp-2 block text-sm font-medium leading-snug">
-                            {item.title}
-                          </span>
-                          <span className="line-clamp-1 block text-xs text-muted">
-                            {item.courseTitle} ·{" "}
-                            {new Date(item.completedAt).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            ) : (
-              <p className="text-sm text-muted">
-                Pick a day to see what you read.
-              </p>
-            )}
-          </div>
+          {cells.map((c) => {
+            if (!c.inMonth) return <span key={c.key} />;
+
+            const count = days.get(c.key)?.length ?? 0;
+            const isFuture = c.key > todayKey;
+            const isToday = c.key === todayKey;
+            const dayLabel = c.date.toLocaleDateString(undefined, {
+              day: "numeric",
+              month: "long",
+            });
+
+            return (
+              <button
+                key={c.key}
+                type="button"
+                disabled={count === 0}
+                onClick={() => openHistory(c.key)}
+                aria-label={
+                  count
+                    ? `${dayLabel}, ${count} ${count === 1 ? "lesson" : "lessons"} read. Open history`
+                    : dayLabel
+                }
+                className={`h-10 rounded-lg text-sm font-medium transition-colors sm:h-11 ${
+                  count ? "cursor-pointer" : "cursor-default"
+                } ${shade(count)} ${isFuture ? "text-muted/50" : ""} ${
+                  isToday ? "ring-2 ring-fg/60" : ""
+                }`}
+              >
+                {c.date.getDate()}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-stretch gap-2 border-t border-line pt-4">
+          <Stat
+            icon="flame"
+            label="Current streak"
+            value={streak}
+            active={streak > 0}
+          />
+          <Stat
+            icon="trophy"
+            label="Longest streak"
+            value={best}
+            active={best > 0}
+          />
+          <button
+            type="button"
+            onClick={() => openHistory()}
+            disabled={items.length === 0}
+            title={items.length === 0 ? "Nothing read yet" : undefined}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold transition hover:border-fg/40 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-auto sm:w-auto"
+          >
+            <Icon name="history" className="h-4 w-4" />
+            History
+          </button>
         </div>
       </div>
+
+      {historyOpen && (
+        <ReadingHistoryDialog
+          days={days}
+          focusDay={focusDay}
+          onClose={() => setHistoryOpen(false)}
+        />
+      )}
     </section>
   );
 }

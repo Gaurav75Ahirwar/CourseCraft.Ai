@@ -4,6 +4,12 @@ const pad = (n) => String(n).padStart(2, "0");
 export const dateKey = (date) =>
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
+// Whole days since 1970 for a "2026-12-06" key (safe across daylight-saving changes)
+const dayNumber = (key) => {
+    const [y, m, d] = key.split("-").map(Number);
+    return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+};
+
 // Map: day -> the lessons read that day, oldest first
 export function groupByDay(items) {
     const days = new Map();
@@ -42,4 +48,37 @@ export function currentStreak(days, today = new Date()) {
         cursor.setDate(cursor.getDate() - 1);
     }
     return streak;
+}
+
+// The longest run of consecutive days with reading, ever
+export function longestStreak(days) {
+    const numbers = [...days.keys()].map(dayNumber).sort((a, b) => a - b);
+
+    let best = 0;
+    let run = 0;
+    let previous = null;
+
+    for (const n of numbers) {
+        run = previous !== null && n === previous + 1 ? run + 1 : 1;
+        if (run > best) best = run;
+        previous = n;
+    }
+
+    return best;
+}
+
+// "Today", "Yesterday", or "Tuesday, 8 December" (with the year when it isn't this year)
+export function dayHeading(key, today = new Date()) {
+    const [y, m, d] = key.split("-").map(Number);
+    const diff = dayNumber(dateKey(today)) - dayNumber(key);
+
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Yesterday";
+
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        ...(y !== today.getFullYear() ? { year: "numeric" } : {}),
+    });
 }
