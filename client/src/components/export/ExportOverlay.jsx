@@ -42,7 +42,7 @@ export default function ExportOverlay({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-page p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]"
+      className="fixed inset-0 z-9999 flex items-center justify-center overflow-y-auto bg-page p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]"
     >
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-5 shadow-lg sm:p-6">
         <div className="flex items-center gap-3">

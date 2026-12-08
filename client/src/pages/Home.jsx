@@ -10,6 +10,7 @@ import LoadingSpinner from "../components/ui/LoadingSpinner";
 import ErrorMessage from "../components/ui/ErrorMessage";
 import ContinueCard from "../components/dashboard/ContinueCard";
 import CourseCarousel from "../components/dashboard/CourseCarousel";
+import LearningCalendar from "../components/dashboard/LearningCalendar";
 
 const PENDING_KEY = "pendingPrompt";
 
@@ -159,6 +160,7 @@ export default function Home() {
 
       <ContinueCard />
       <CourseCarousel />
+      <LearningCalendar />
 
       <div className="sticky bottom-4 z-20 mx-auto mt-auto w-full max-w-2xl text-left">
         <ErrorMessage message={error} />
