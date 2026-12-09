@@ -42,12 +42,12 @@ export default function LessonMenu({
 
   items.push({ label: "Rename", onClick: () => setDialog("rename") });
   items.push({ label: "Download PDF", onClick: () => setDialog("download") });
+  items.push({ label: "Download audio", onClick: () => setDialog("audio") });
   items.push({
     label: "Delete",
     danger: true,
     onClick: () => setDialog("delete"),
   });
-  items.push({ label: "Download audio", onClick: () => setDialog("audio") });
 
   return (
     <>
